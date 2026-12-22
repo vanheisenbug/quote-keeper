@@ -1,0 +1,1 @@
+function createFormController({ quoteRecord, formView }) {}
