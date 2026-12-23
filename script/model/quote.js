@@ -19,6 +19,30 @@ export default function createQuote({
     };
   }
 
+  function setText(newText) {
+    if (!isNonEmptyString(newText)) {
+      throw new Error(`newText must be a non-empty string`);
+    }
+
+    text = newText;
+  }
+
+  function setAuthor(newAuthor) {
+    if (!isNonEmptyString(newAuthor)) {
+      throw new Error(`newAuthor must be a non-empty string`);
+    }
+
+    author = newAuthor;
+  }
+
+  function setSource(newSource) {
+    if (!isNonEmptyString(newSource)) {
+      throw new Error(`newSource must be a non-empty string`);
+    }
+
+    source = newSource;
+  }
+
   // Idempotent
   function setAsTrashed() {
     if (!isTrashed) {
@@ -35,7 +59,16 @@ export default function createQuote({
     }
   }
 
-  function update() {} // TODO
+  function isNonEmptyString(value) {
+    return typeof value === "string" && value.trim().length > 0;
+  }
 
-  return { getState, update, setAsTrashed, setAsNotTrashed };
+  return {
+    getState,
+    setText,
+    setAuthor,
+    setSource,
+    setAsTrashed,
+    setAsNotTrashed,
+  };
 }

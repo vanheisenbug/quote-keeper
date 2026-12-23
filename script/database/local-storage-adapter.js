@@ -1,30 +1,42 @@
-// On load - Shared across all adapter instances to mirror window.localStorage
 const sharedMemoryStorage = new Map();
 
-// On load - Using null as a third state (the unchecked state)
 let cachedLocalStorageSupport = null;
 
-export default function createLocalStorageAdapter(key) {
-  if (!isNonEmptyString(key)) {
-    throw new TypeError(
-      `Local Storage Key must be a non-empty string! Received: ${key}`,
-    );
-  }
+function createLocalStorageAdapter() {
+  let key = null;
 
-  const normalizedKey = key.trim();
-
-  // On invoke - Initiates the checking (true/false)
   const useLocalStorage = isLocalStorageAvailable();
 
-  // RETRIEVE - return empty array as a fallback value
+  // use to start the adapter
+  function init(storageKey) {
+    if (!isNonEmptyString(storageKey)) {
+      throw new TypeError(
+        `storageKey must be a non-empty string! Received: ${storageKey}`,
+      );
+    }
+
+    if (key !== null) {
+      throw new Error(
+        `init() has already been invoked somewhere and is already using key: ${key}`,
+      );
+    }
+
+    const normalizedKey = storageKey.trim();
+
+    key = normalizedKey;
+  }
+
   function getItem() {
+    if (key === null) {
+      throw new Error(
+        `Calling this method requires you to invoke init() first and pass the storageKey`,
+      );
+    }
+
     try {
-      // Using nullish coalescing operator on sharedMemoryStorage.get()
-      // to return null instead of undefined
-      // since ?? operates on the .get() result before assigning it to rawData
       const rawData = useLocalStorage
-        ? localStorage.getItem(normalizedKey)
-        : (sharedMemoryStorage.get(normalizedKey) ?? null);
+        ? localStorage.getItem(key)
+        : (sharedMemoryStorage.get(key) ?? null);
 
       if (rawData === null) {
         return [];
@@ -34,90 +46,95 @@ export default function createLocalStorageAdapter(key) {
 
       return Array.isArray(parsedData) ? parsedData : [];
     } catch (error) {
-      console.log(
-        `Failed to parse local storage key "${normalizedKey}":`,
-        error,
-      );
+      console.log(`Failed to parse local storage key "${key}":`, error);
 
       return [];
     }
   }
 
-  // SAVE - returns boolean (true/false)
   function setItem(data) {
-    if (!Array.isArray(data)) {
-      return false;
+    if (key === null) {
+      throw new Error(
+        `Calling this method requires you to invoke init() first and pass the storageKey`,
+      );
+    }
+
+    if (!Array.isArray(data) || data.length === 0) {
+      throw new Error(
+        `data must be a non-empty array! Received: ${JSON.stringify(data)}`,
+      );
     }
 
     try {
       const serializedData = JSON.stringify(data);
 
       if (useLocalStorage) {
-        localStorage.setItem(normalizedKey, serializedData);
+        localStorage.setItem(key, serializedData);
       } else {
-        sharedMemoryStorage.set(normalizedKey, serializedData);
+        sharedMemoryStorage.set(key, serializedData);
       }
 
       return true;
     } catch (error) {
-      console.log(
-        `Failed to save to local storage key "${normalizedKey}":`,
-        error,
-      );
+      console.log(`Failed to save to local storage key "${key}":`, error);
 
       return false;
     }
   }
 
-  // DELETE - returns boolean (true/false)
   function removeItem() {
+    if (key === null) {
+      throw new Error(
+        `Calling this method requires you to invoke init() first and pass the storageKey`,
+      );
+    }
+
     try {
       if (useLocalStorage) {
-        localStorage.removeItem(normalizedKey);
+        localStorage.removeItem(key);
       } else {
-        sharedMemoryStorage.delete(normalizedKey);
+        sharedMemoryStorage.delete(key);
       }
 
       return true;
     } catch (error) {
-      console.log(
-        `Failed to remove local storage key "${normalizedKey}":`,
-        error,
-      );
+      console.log(`Failed to remove local storage key "${key}":`, error);
 
       return false;
     }
   }
 
-  return { setItem, getItem, removeItem };
+  return { init, setItem, getItem, removeItem };
 }
 
 function isLocalStorageAvailable() {
-  // On call - Guard - immediately check if there is already a cached local storage check in memory
   if (cachedLocalStorageSupport !== null) {
-    // return early since a check has already happened somewhere
-    // e.g., an existing module has already created an adapter instance
     return cachedLocalStorageSupport;
   }
 
-  // if this is the first time calling this method, do the check
   try {
     const testKey = "__storage_test__";
 
     window.localStorage.setItem(testKey, testKey);
     window.localStorage.removeItem(testKey);
 
-    // Becomes a boolean true when supported
     cachedLocalStorageSupport = true;
-  } catch {
-    // Becomes a boolean false if not supported
+  } catch (error) {
+    console.log(
+      `Local Storage is not supported! Using Map() as a fallback`,
+      error,
+    );
+
     cachedLocalStorageSupport = false;
   }
 
-  // returns the mutated cachedLocalStorageSupport in this module
   return cachedLocalStorageSupport;
 }
 
 function isNonEmptyString(value) {
   return typeof value === "string" && value.trim() !== "";
 }
+
+const localStorageAdapter = createLocalStorageAdapter();
+
+export default localStorageAdapter;
