@@ -29,7 +29,7 @@ function createLocalStorageAdapter() {
   function getItem() {
     if (key === null) {
       throw new Error(
-        `Calling this method requires you to invoke init() first and pass the storageKey`,
+        `Calling localStorageAdapter method requires you to invoke init() first and pass the storageKey`,
       );
     }
 
@@ -55,7 +55,7 @@ function createLocalStorageAdapter() {
   function setItem(data) {
     if (key === null) {
       throw new Error(
-        `Calling this method requires you to invoke init() first and pass the storageKey`,
+        `Calling localStorageAdapter method requires you to invoke init() first and pass the storageKey`,
       );
     }
 
@@ -85,7 +85,7 @@ function createLocalStorageAdapter() {
   function removeItem() {
     if (key === null) {
       throw new Error(
-        `Calling this method requires you to invoke init() first and pass the storageKey`,
+        `Calling localStorageAdapter method requires you to invoke init() first and pass the storageKey`,
       );
     }
 

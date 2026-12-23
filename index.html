@@ -13,11 +13,154 @@
     />
     <!-- Custom CSS -->
     <link rel="stylesheet" href="main.css" />
-    <!-- JavaScript -->
+
+    <!-- Custom Scripts -->
     <script type="module" src="main.js"></script>
   </head>
   <body>
-    <header></header>
-    <main></main>
+    <!-- HEADER START -->
+    <header class="header">
+      <div class="header__branding">
+        <h1 class="header__title">Quote Keeper</h1>
+        <p class="header__tagline">A todo list app hiding in a fancy name</p>
+      </div>
+      <div class="header__theme">
+        <button
+          type="button"
+          class="header__theme-toggle"
+          id="theme-toggle-btn"
+        >
+          <!-- TODO will inject SVG icons using JS -->
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            height="24px"
+            width="24px"
+            fill="currentColor"
+          >
+            <path
+              d="M14.13,14.13Q15,13.25 15,12T14.13,9.88T12,9T9.88,9.88T9,12t0.88,2.13T12,15t2.13-0.88ZM8.46,15.54Q7,14.08 7,12Q7,9.92 8.46,8.46T12,7t3.54,1.46T17,12t-1.46,3.54T12,17q-2.07,0-3.54-1.46ZM5,13H1V11H5v2Zm18,0H19V11h4v2ZM11,5V1h2V5H11Zm0,18V19h2v4H11ZM6.4,7.75L3.88,5.32L5.3,3.85l2.4,2.5L6.4,7.75Zm12.3,12.4l-2.42-2.52l1.32-1.38l2.52,2.43L18.7,20.15ZM16.25,6.4l2.43-2.52L20.15,5.3l-2.5,2.4l-1.4-1.3ZM3.85,18.7l2.53-2.43L7.75,17.6L5.33,20.13L3.85,18.7ZM12,12Z"
+            />
+          </svg>
+        </button>
+      </div>
+    </header>
+    <!-- HEADER END -->
+    <!-- MAIN START -->
+    <main class="main">
+      <!-- RANDOM QUOTE START -->
+      <section class="random-quote" id="random-quote-section">
+        <div class="random-quote__display">
+          <h2 class="random-quote__text">
+            <span id="quote-text"
+              >Don't ask for a lighter burden, ask for a stronger back</span
+            >
+          </h2>
+          <div class="random-quote__actions">
+            <button
+              type="button"
+              class="random-quote__btn"
+              id="random-quote-btn"
+            >
+              Random Quote
+            </button>
+          </div>
+        </div>
+        <div class="random-quote__details">
+          <p class="random-quote__author">
+            By: <span id="quote-author">Adam Sandler</span>
+          </p>
+          <p class="random-quote__source">
+            Taken From: <span id="quote-source">Facebook Reels</span>
+          </p>
+          <p class="random-quote__date-added">
+            Added: <span id="quote-date-added">December 15, 2026</span>
+          </p>
+        </div>
+      </section>
+      <!-- RANDOM QUOTE END -->
+      <!-- QUOTE RECORD START -->
+      <section class="quote-record" id="quote-record-section">
+        <!-- TOOLBAR START -->
+        <div class="quote-record__toolbar" id="quote-record-toolbar">
+          <h3>All Quotes</h3>
+          <div class="quote-record__toolbar-actions">
+            <button type="button" class="quote-record__add-quote">
+              <svg
+                aria-hidden="true"
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+              >
+                <path d="M11,13H5V11h6V5h2v6h6v2H13v6H11V13Z"></path>
+              </svg>
+              Add Quote
+            </button>
+            <button type="button" class="quote-record__trashed-quotes">
+              Trashed Quotes
+            </button>
+            <button type="button" class="quote-record__delete-all-quotes">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M7,21q-0.82,0-1.41-0.59T5,19V6H4V4H9V3h6V4h5V6H19V19q0,0.82-0.59,1.41T17,21H7ZM17,6H7V19H17V6ZM9,17h2V8H9v9Zm4,0h2V8H13v9ZM7,6V19V6Z"
+                ></path>
+              </svg>
+              Delete All Quotes
+            </button>
+          </div>
+        </div>
+        <!-- TOOLBAR END -->
+        <!-- TABLE PAGINATION START -->
+        <div class="quote-record__pagination" id="quote-record-pagination">
+          <p>
+            <label for="quote-per-page">Showing</label>
+            <select id="quote-per-page">
+              <option value="10">10</option>
+              <option value="20">20</option>
+              <option value="30">30</option>
+            </select>
+            of <span id="quote-total-count">100</span> Quotes
+          </p>
+          <div class="quote-record__pagination-controls">
+            <button type="button" id="quote-prev-btn">Previous</button>
+            <span class="quote-page-info">Page 1 of 10</span>
+            <button type="button" id="quote-next-btn">Next</button>
+          </div>
+        </div>
+        <!-- TABLE PAGINATION END -->
+        <!-- QUOTE TABLE START -->
+        <table class="quote-record__table" id="quote-record-table"></table>
+        <!-- QUOTE TABLE END -->
+      </section>
+      <!-- QUOTE RECORD END -->
+    </main>
+    <!-- MAIN END -->
+    <!-- MODAL START -->
+    <dialog class="app-modal" id="app-modal">
+      <div class="app-modal__body">
+        <div class="app-modal__controls">
+          <button
+            type="button"
+            class="app-modal__close-btn"
+            id="app-modal-close-btn"
+          >
+            <svg
+              aria-hidden="true"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              height="32px"
+              width="32px"
+              fill="currentColor"
+            >
+              <path
+                d="M8.4,17L12,13.4L15.6,17L17,15.6L13.4,12L17,8.4L15.6,7L12,10.6L8.4,7L7,8.4L10.6,12L7,15.6L8.4,17ZM12,22q-2.07,0-3.9-0.79q-1.82-0.79-3.17-2.14Q3.58,17.73 2.79,15.9T2,12Q2,9.92 2.79,8.1Q3.58,6.27 4.93,4.93Q6.28,3.57 8.1,2.79Q9.93,2 12,2t3.9,0.79t3.17,2.14q1.35,1.35 2.14,3.17Q22,9.92 22,12t-0.79,3.9t-2.14,3.17q-1.35,1.35-3.17,2.14T12,22Zm0-2q3.35,0 5.68-2.32T20,12T17.68,6.32T12,4T6.33,6.32T4,12t2.33,5.68T12,20Zm0-8Z"
+              />
+            </svg>
+          </button>
+        </div>
+        <div class="app-modal__content" id="app-modal-content"></div>
+      </div>
+    </dialog>
+    <!-- MODAL END -->
   </body>
 </html>

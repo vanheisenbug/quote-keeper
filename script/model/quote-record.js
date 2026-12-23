@@ -1,43 +1,31 @@
+import checker from "../utilities/checker.js";
 import createQuote from "./quote.js";
-
 import localStorageAdapater from "../database/local-storage-adapter.js";
 
-const LOCAL_STORAGE_KEY = "QUOTE-KEEPER";
-
-localStorageAdapater.init(LOCAL_STORAGE_KEY);
-
 function createquoteRecord({ mainDb, backupDb } = {}) {
-  // TODO - need to check mainDb and backupDb before destructuring
-
   let currentQuoteRecord = [];
 
   function getAllQuotes() {
-    // fetch the db for fresh data
     currentQuoteRecord = mainDb.getItem();
 
     return structuredClone(currentQuoteRecord);
   }
 
   function addNewQuote(newQuote) {
-    if (!isNonEmptyObject(newQuote)) {
+    if (!checker.isNonEmptyObject(newQuote)) {
       throw new Error(
         `newQuote entry must be a non-empty object. Received: ${newQuote}`,
       );
     }
 
-    // TODO - will make sure neqQuote is an actual quote format
-
     const hydratedQuote = createQuote(newQuote);
 
-    // Push the quote to the array record - I am only relying on in-memory state of this array
     currentQuoteRecord.push(hydratedQuote.getState());
 
-    // Returns boolean
     return mainDb.setItem(currentQuoteRecord);
   }
 
   function deleteQuoteFromRecord(id) {
-    // fetch the db for fresh data
     currentQuoteRecord = mainDb.getItem();
 
     const { index, hydratedQuote } = hydrateQuoteFoundInRecord(id);
@@ -54,13 +42,10 @@ function createquoteRecord({ mainDb, backupDb } = {}) {
   }
 
   function updateQuoteDetails({ id, text = "", author = "", source = "" }) {
-    // fetch the db for fresh data
     currentQuoteRecord = mainDb.getItem();
 
     const { index, hydratedQuote } = hydrateQuoteFoundInRecord(id);
 
-    // TODO - haha
-    // I am only updating when there is a supplied value
     if (text !== "") {
       hydratedQuote.setText(text);
     }
@@ -79,7 +64,7 @@ function createquoteRecord({ mainDb, backupDb } = {}) {
   }
 
   function updateTrashStatus({ id, newTrashStatus } = {}) {
-    const validTrashStatus = ["toTrash", "toUntrash"];
+    const validTrashStatus = ["toTrash", "toUnTrash"];
 
     if (!validTrashStatus.includes(newTrashStatus)) {
       throw new Error(
@@ -87,14 +72,13 @@ function createquoteRecord({ mainDb, backupDb } = {}) {
       );
     }
 
-    // fetch the db for fresh data
     currentQuoteRecord = mainDb.getItem();
 
     const { index, hydratedQuote } = hydrateQuoteFoundInRecord(id);
 
     if (newTrashStatus === "toTrash") {
       hydratedQuote.setAsTrashed();
-    } else if (newTrashStatus === "toUntrash") {
+    } else if (newTrashStatus === "toUnTrash") {
       hydratedQuote.setAsNotTrashed();
     }
 
@@ -119,15 +103,6 @@ function createquoteRecord({ mainDb, backupDb } = {}) {
     return { index, hydratedQuote };
   }
 
-  function isNonEmptyObject(value) {
-    return (
-      typeof value === "object" &&
-      value !== null &&
-      !Array.isArray(value) &&
-      Object.keys(value).length > 0
-    );
-  }
-
   return {
     getAllQuotes,
     addNewQuote,
@@ -138,9 +113,10 @@ function createquoteRecord({ mainDb, backupDb } = {}) {
   };
 }
 
-// TODO - in case I am ready to add Google Sheet as backup DB
+const LOCAL_STORAGE_KEY = "QUOTE-KEEPER";
 
-// create the databases to be used by the quoteRecord instance
+localStorageAdapater.init(LOCAL_STORAGE_KEY);
+
 const db = {
   mainDb: localStorageAdapater,
   backupDb: [], // TODO - for Google Sheet

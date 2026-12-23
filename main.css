@@ -1,0 +1,486 @@
+/* ROOT */
+:root {
+  /* FONTS */
+  --albert-sans: "Albert Sans", sans-serif;
+
+  /* COLORS */
+  --black-primary: #1c1c1e;
+  --white-primary: #f5f5f5;
+  --gray-primary: #3a3a3c;
+  --green-primary: #069f5f;
+  --red-primary: #ea4335;
+  --blue-primary: #4285f4;
+
+  --surface: #ffffff;
+  --line: rgb(28 28 30 / 0.12);
+  --muted: rgb(28 28 30 / 0.65);
+  --radius: 12px;
+
+  /* Darker shades so white text on them stays readable (about 5:1) */
+  --action: color-mix(in srgb, var(--green-primary) 80%, black);
+  --danger: color-mix(in srgb, var(--red-primary) 80%, black);
+}
+
+/* GLOBAL RESET */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
+body {
+  font-family: var(--albert-sans);
+  line-height: 1.5;
+  color: var(--black-primary);
+  background-color: var(--white-primary);
+}
+
+button svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+button,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: 0;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+:focus-visible {
+  outline: 2px solid var(--blue-primary);
+  outline-offset: 2px;
+}
+
+/* HEADER */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+  background-color: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.header__title {
+  font-size: clamp(1.25rem, 4vw, 1.75rem);
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+}
+
+.header__tagline {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.header__theme-toggle {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--black-primary);
+  background: transparent;
+  border-radius: 50%;
+  transition: background-color 150ms ease;
+}
+
+.header__theme-toggle:hover {
+  background-color: color-mix(in srgb, var(--black-primary) 8%, transparent);
+}
+
+/* MAIN */
+.main {
+  display: grid;
+  gap: 1.5rem;
+  width: min(100%, 72rem);
+  padding: 1.5rem;
+  margin-inline: auto;
+}
+
+/* RANDOM QUOTE
+   Wide screens: details | quote | button, in one row.
+   .random-quote__display is dissolved with display: contents so the quote
+   and the button can be placed in the grid next to the details. */
+.random-quote {
+  display: grid;
+  grid-template-areas: "details text actions";
+  grid-template-columns: minmax(11rem, 1fr) 2fr auto;
+  gap: 1.5rem 2rem;
+  align-items: center;
+  padding: 1.5rem 2rem;
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.random-quote__display {
+  display: contents;
+}
+
+.random-quote__details {
+  grid-area: details;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.random-quote__details span {
+  font-weight: 600;
+  color: var(--black-primary);
+}
+
+.random-quote__text {
+  grid-area: text;
+  font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+  font-style: italic;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.random-quote__actions {
+  grid-area: actions;
+}
+
+/* BUTTONS: primary (green) */
+.random-quote__btn,
+.quote-record__add-quote {
+  padding: 0.75rem 1.25rem;
+  font-weight: 600;
+  color: var(--white-primary);
+  background-color: var(--action);
+  border-radius: 8px;
+  transition: background-color 150ms ease;
+}
+
+.random-quote__btn:hover:not(:disabled),
+.quote-record__add-quote:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--action) 85%, black);
+}
+
+/* Random Quote button: dark gray instead of green */
+.random-quote__btn {
+  background-color: var(--gray-primary);
+}
+
+.random-quote__btn:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--gray-primary) 70%, black);
+}
+
+/* Toolbar buttons with an icon: icon and text centered */
+.quote-record__add-quote,
+.quote-record__delete-all-quotes {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+/* QUOTE RECORD */
+.quote-record {
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.quote-record__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+}
+
+.quote-record__toolbar h3 {
+  font-size: 1.25rem;
+}
+
+.quote-record__toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* secondary and danger buttons */
+.quote-record__trashed-quotes,
+.quote-record__pagination-controls button {
+  padding: 0.75rem 1.25rem;
+  font-weight: 600;
+  color: var(--black-primary);
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  transition: background-color 150ms ease;
+}
+
+.quote-record__delete-all-quotes {
+  padding: 0.75rem 1.25rem;
+  font-weight: 600;
+  color: var(--danger);
+  background-color: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent);
+  border-radius: 8px;
+  transition: background-color 150ms ease;
+}
+
+.quote-record__trashed-quotes:hover:not(:disabled),
+.quote-record__pagination-controls button:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--black-primary) 6%, var(--surface));
+}
+
+.quote-record__delete-all-quotes:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--danger) 8%, var(--surface));
+}
+
+/* PAGINATION */
+.quote-record__pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  color: var(--muted);
+}
+
+.quote-record__pagination select {
+  height: 2.25rem;
+  padding-inline: 0.5rem;
+  color: var(--black-primary);
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.quote-record__pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.quote-record__pagination-controls button {
+  padding: 0.5rem 1rem;
+}
+
+/* TABLE */
+.quote-record__table {
+  width: 100%;
+  text-align: left;
+  border-collapse: collapse;
+}
+
+.quote-record__table th {
+  padding: 0.9rem 1rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--white-primary);
+  background-color: var(--action);
+}
+
+.quote-table__row td {
+  padding: 0.9rem 1rem;
+  vertical-align: middle;
+  border-top: 1px solid var(--line);
+}
+
+.quote-table__row:hover {
+  background-color: color-mix(in srgb, var(--green-primary) 6%, transparent);
+}
+
+/* ID column: long IDs get cut off with an ellipsis */
+.quote-table__row td:first-child {
+  max-width: 7rem;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Quote column */
+.quote-table__row td:nth-child(2) {
+  min-width: 16rem;
+  font-style: italic;
+}
+
+/* Date column */
+.quote-table__row td:nth-child(5) {
+  white-space: nowrap;
+}
+
+/* Actions column: header and icons centered */
+.quote-record__table th:last-child,
+.quote-table__actions {
+  text-align: center;
+  white-space: nowrap;
+}
+
+.quote-table__edit-btn,
+.quote-table__trash-btn,
+.quote-table__restore-btn,
+.quote-table__permanent-delete-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  color: var(--muted);
+  vertical-align: middle;
+  background: transparent;
+  border-radius: 8px;
+  transition:
+    color 150ms ease,
+    background-color 150ms ease;
+}
+
+.quote-table__permanent-delete-btn {
+  color: color-mix(in srgb, var(--danger) 70%, var(--muted));
+}
+
+/* Safe actions turn green */
+.quote-table__edit-btn:hover,
+.quote-table__restore-btn:hover {
+  color: var(--action);
+  background-color: color-mix(in srgb, var(--green-primary) 10%, transparent);
+}
+
+/* Destructive actions turn red */
+.quote-table__trash-btn:hover,
+.quote-table__permanent-delete-btn:hover {
+  color: var(--danger);
+  background-color: color-mix(in srgb, var(--danger) 10%, transparent);
+}
+
+/* MODAL */
+.app-modal {
+  width: min(90%, 32rem);
+  max-height: 85vh;
+  max-height: 85dvh;
+  padding: 0;
+  margin: auto;
+  color: var(--black-primary);
+  background: transparent;
+  border: 0;
+}
+
+.app-modal::backdrop {
+  background-color: rgb(0 0 0 / 0.55);
+  backdrop-filter: blur(2px);
+}
+
+.app-modal__body {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+  background-color: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: 0 1.5rem 3rem rgb(0 0 0 / 0.35);
+}
+
+.app-modal__controls {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0.5rem 0.5rem 0;
+}
+
+.app-modal__close-btn {
+  display: grid;
+  place-items: center;
+  padding: 0.25rem;
+  color: var(--muted);
+  background: transparent;
+  border-radius: 50%;
+}
+
+.app-modal__close-btn:hover {
+  color: var(--black-primary);
+}
+
+.app-modal__content {
+  padding: 0.5rem 1.5rem 1.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+body:has(.app-modal[open]) {
+  overflow: hidden;
+}
+
+/* MOBILE: stack the random quote, tidy the toolbar, let the table scroll */
+@media (max-width: 768px) {
+  .header {
+    padding-inline: 1rem;
+  }
+
+  .main {
+    padding: 1rem;
+  }
+
+  .random-quote {
+    grid-template-areas:
+      "details"
+      "text"
+      "actions";
+    grid-template-columns: 1fr;
+    padding: 1.25rem;
+  }
+
+  .random-quote__btn {
+    width: 100%;
+  }
+
+  .quote-record {
+    padding: 1rem;
+  }
+
+  .quote-record__toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .quote-record__toolbar-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .quote-record__add-quote {
+    grid-column: 1 / -1;
+  }
+
+  .quote-record__pagination {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .quote-record__pagination-controls {
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  /* No wrapper tag needed: the table itself scrolls sideways */
+  .quote-record__table {
+    display: block;
+    overflow-x: auto;
+  }
+
+  .quote-record__table th,
+  .quote-record__table td {
+    min-width: 7rem;
+  }
+}
