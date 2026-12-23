@@ -1,13 +1,9 @@
-// Import createQuote factory for building quote objects
 import createQuote from "./quote.js";
 
-// Import the local storage adapter
 import localStorageAdapater from "../database/local-storage-adapter.js";
 
-// Create the local storage key for this quote keeper app
 const LOCAL_STORAGE_KEY = "QUOTE-KEEPER";
 
-// Start the local storage adapter by passing the storage key
 localStorageAdapater.init(LOCAL_STORAGE_KEY);
 
 function createquoteRecord({ mainDb, backupDb } = {}) {
@@ -36,89 +32,66 @@ function createquoteRecord({ mainDb, backupDb } = {}) {
     // Push the quote to the array record - I am only relying on in-memory state of this array
     currentQuoteRecord.push(hydratedQuote.getState());
 
-    const isNewQuoteRecordSaved = mainDb.setItem(currentQuoteRecord);
-
-    if (!isNewQuoteRecordSaved) {
-      throw new Error(
-        `Unable to save changes using mainDB! Something went wrong!`,
-      );
-    }
-
-    return true;
+    // Returns boolean
+    return mainDb.setItem(currentQuoteRecord);
   }
 
   function deleteQuoteFromRecord(id) {
     // fetch the db for fresh data
     currentQuoteRecord = mainDb.getItem();
 
-    const index = currentQuoteRecord.findIndex((quote) => quote.id === id);
+    const { index, hydratedQuote } = hydrateQuoteFoundInRecord(id);
 
-    if (index === -1) {
-      throw new Error(`Quote ID: ${id} not found in record`);
-    }
-
-    const hydratedQuote = createQuote(currentQuoteRecord[index]);
-
-    // Check first if isTrashed or not
     if (!hydratedQuote?.getState()?.isTrashed) {
       throw new Error(
         `Quote ID: ${id} cannot be deleted. You must set it to trashed first!`,
       );
     }
 
-    // Removes the quote object from the currentQuoteRecord array
     currentQuoteRecord.splice(index, 1);
 
-    const isNewQuoteRecordSaved = mainDb.setItem(currentQuoteRecord);
-
-    if (!isNewQuoteRecordSaved) {
-      throw new Error(
-        `Unable to save changes using mainDB! Something went wrong!`,
-      );
-    }
-
-    return true;
+    return mainDb.setItem(currentQuoteRecord);
   }
 
-  function updateQuoteOnRecord(id) {
+  function updateQuoteDetails({ id, text = "", author = "", source = "" }) {
     // fetch the db for fresh data
     currentQuoteRecord = mainDb.getItem();
-    // TODO later
+
+    const { index, hydratedQuote } = hydrateQuoteFoundInRecord(id);
+
+    // TODO - haha
+    // I am only updating when there is a supplied value
+    if (text !== "") {
+      hydratedQuote.setText(text);
+    }
+
+    if (author !== "") {
+      hydratedQuote.setAuthor(author);
+    }
+
+    if (source !== "") {
+      hydratedQuote.setSource(source);
+    }
+
+    currentQuoteRecord[index] = hydratedQuote.getState();
+
+    return mainDb.setItem(currentQuoteRecord);
   }
 
   function updateTrashStatus({ id, newTrashStatus } = {}) {
-    if (
-      typeof newTrashStatus !== "string" ||
-      newTrashStatus.trim().length === 0
-    ) {
-      throw new Error(
-        `newTrashStatus expects to be a non-empty string. Received: ${JSON.stringify(newTrashStatus)}`,
-      );
-    }
-
     const validTrashStatus = ["toTrash", "toUntrash"];
 
-    const isValidTrashStatus = validTrashStatus.includes(newTrashStatus);
-
-    if (!isValidTrashStatus) {
+    if (!validTrashStatus.includes(newTrashStatus)) {
       throw new Error(
-        `newTrashStatus is not a valid trash status. Received: ${newTrashStatus}`,
+        `newTrashStatus must be a valid trash status! Received: ${newTrashStatus}`,
       );
     }
 
     // fetch the db for fresh data
     currentQuoteRecord = mainDb.getItem();
 
-    const index = currentQuoteRecord.findIndex((quote) => quote.id === id);
+    const { index, hydratedQuote } = hydrateQuoteFoundInRecord(id);
 
-    if (index === -1) {
-      throw new Error(`Quote ID: ${id} not found in record`);
-    }
-
-    // Coupling - using external module
-    const hydratedQuote = createQuote(currentQuoteRecord[index]);
-
-    // The actual mutation of the single quote object
     if (newTrashStatus === "toTrash") {
       hydratedQuote.setAsTrashed();
     } else if (newTrashStatus === "toUntrash") {
@@ -127,26 +100,23 @@ function createquoteRecord({ mainDb, backupDb } = {}) {
 
     currentQuoteRecord[index] = hydratedQuote.getState();
 
-    const isNewQuoteRecordSaved = mainDb.setItem(currentQuoteRecord);
-
-    if (!isNewQuoteRecordSaved) {
-      throw new Error(
-        `Unable to save changes using mainDB! Something went wrong!`,
-      );
-    }
-
-    return true;
+    return mainDb.setItem(currentQuoteRecord);
   }
 
   function deleteAllQuotes() {
-    if (!mainDb.removeItem()) {
-      throw new Error(
-        `Unable to remove all quotes using mainDb! Something went wrong!`,
-      );
+    return mainDb.removeItem();
+  }
+
+  function hydrateQuoteFoundInRecord(id) {
+    const index = currentQuoteRecord.findIndex((quote) => quote.id === id);
+
+    if (index === -1) {
+      throw new Error(`Quote ID: ${id} not found in record`);
     }
 
-    // TODO - return deletion completed
-    console.log("Successfully deleted all quotes");
+    const hydratedQuote = createQuote(currentQuoteRecord[index]);
+
+    return { index, hydratedQuote };
   }
 
   function isNonEmptyObject(value) {
@@ -161,6 +131,7 @@ function createquoteRecord({ mainDb, backupDb } = {}) {
   return {
     getAllQuotes,
     addNewQuote,
+    updateQuoteDetails,
     deleteQuoteFromRecord,
     updateTrashStatus,
     deleteAllQuotes,
