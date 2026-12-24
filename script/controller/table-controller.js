@@ -2,7 +2,11 @@ import tableView from "../view/table-view.js";
 import modalController from "./modal-controller.js";
 import quoteRecord from "../model/quote-record.js";
 
-function createTableController({ tableView } = {}) {
+function createTableController({
+  tableView,
+  quoteRecordModel,
+  openModal,
+} = {}) {
   function onLoad() {
     // Bind
     tableView.bindHandlers({
@@ -15,7 +19,7 @@ function createTableController({ tableView } = {}) {
     // Fetch model and render UI
     tableView.renderTable({
       mode: "active",
-      dataToRender: quoteRecord.getActiveQuotes(),
+      dataToRender: quoteRecordModel.getActiveQuotes(),
     });
   }
 
@@ -26,9 +30,9 @@ function createTableController({ tableView } = {}) {
   }
 
   function handleEdit(id) {
-    // When modal is open call form controller
-    // so form controller can can form view to render the form to feed to the modal
-    modalController.onOpen();
+    // open the modal using modal controller method reference and invoking it
+    openModal?.();
+
     console.log("edit");
   }
 
@@ -47,6 +51,13 @@ function createTableController({ tableView } = {}) {
   return { onLoad };
 }
 
-const tableController = createTableController({ tableView });
+const openModal = modalController.open;
+const quoteRecordModel = quoteRecord;
+
+const tableController = createTableController({
+  tableView,
+  quoteRecordModel,
+  openModal,
+});
 
 export default tableController;

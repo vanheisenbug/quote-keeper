@@ -1,15 +1,15 @@
 import modalView from "../view/modal-view.js";
 
 function createModalController({ modalView } = {}) {
-  function onOpen() {
+  function open() {
     modalView.open();
   }
 
   // TODO
-  function onClose() {}
+  function close() {}
 
   return {
-    onOpen,
+    open,
   };
 }
 

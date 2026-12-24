@@ -46,6 +46,7 @@ function createModalView(modalSelector) {
     event.preventDefault();
 
     console.log("first press");
+    close();
   }
 
   function renderContent({ content } = {}) {
