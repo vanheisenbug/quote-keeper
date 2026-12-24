@@ -11,6 +11,26 @@ function createquoteRecord({ mainDb, backupDb } = {}) {
     return structuredClone(currentQuoteRecord);
   }
 
+  function getActiveQuotes() {
+    currentQuoteRecord = mainDb.getItem();
+
+    const activeQuotes = currentQuoteRecord.filter(
+      (quote) => quote.isTrashed === false,
+    );
+
+    return activeQuotes;
+  }
+
+  function getTrashedQuotes() {
+    currentQuoteRecord = mainDb.getItem();
+
+    const trashedQuotes = currentQuoteRecord.filter(
+      (quote) => quote.isTrashed === true,
+    );
+
+    return trashedQuotes;
+  }
+
   function addNewQuote(newQuote) {
     if (!checker.isNonEmptyObject(newQuote)) {
       throw new Error(
@@ -105,6 +125,8 @@ function createquoteRecord({ mainDb, backupDb } = {}) {
 
   return {
     getAllQuotes,
+    getActiveQuotes,
+    getTrashedQuotes,
     addNewQuote,
     updateQuoteDetails,
     deleteQuoteFromRecord,

@@ -3,6 +3,7 @@ function createModalView(modalSelector) {
   let eventHandlers = {};
 
   const appModal = document.getElementById(modalSelector);
+  const appModalContentContainer = appModal.querySelector("#app-modal-content");
 
   if (!appModal) {
     throw new Error(
@@ -13,6 +14,9 @@ function createModalView(modalSelector) {
   function bindHandlers() {
     if (!isListening) {
       appModal.addEventListener("click", handleModalClick);
+      appModal.addEventListener("cancel", handleEscpKeyPress);
+      appModal.addEventListener("keyup", handleSecondEscpKeyPress);
+
       isListening = true;
     }
   }
@@ -20,36 +24,58 @@ function createModalView(modalSelector) {
   function unbindHandlers() {
     if (isListening) {
       appModal.removeEventListener("click", handleModalClick);
+      appModal.removeEventListener("cancel", handleEscpKeyPress);
+      appModal.removeEventListener("keyup", handleSecondEscpKeyPress);
       isListening = false;
     }
   }
 
   function handleModalClick(event) {
-    // Check if user clicks backdrop
-    // if user clicks x icon to close
-    // if use presses escp key using 'cancel' event
+    const target = event.target;
+
+    // backdrop click
+    if (target.classList.contains("app-modal")) {
+      close();
+    }
+
+    // X (Close Icon)
+    if (target.closest("#app-modal-close-btn")) {
+      close();
+    }
   }
 
-  function renderContent({ content, containerId = "#app-modal-content" } = {}) {
-    const appModalContentContainer = appModal.querySelector(containerId);
+  function handleEscpKeyPress(event) {
+    event.preventDefault();
 
+    console.log("first press");
+  }
+
+  function handleSecondEscpKeyPress(event) {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      console.log("prevented");
+    }
+  }
+
+  function renderContent({ content } = {}) {
     appModalContentContainer.replaceChildren(content);
   }
 
-  function clearContent() {}
+  function clearContent() {
+    appModalContentContainer.replaceChildren();
+  }
 
   function open({ contentToRender, callbacks } = {}) {
-    eventHandlers = callbacks;
-
-    renderContent({ content: contentToRender });
+    eventHandlers = callbacks; // TODO - not yet used
 
     bindHandlers();
+    renderContent({ content: contentToRender });
     appModal.showModal();
   }
 
   function close() {
-    clearContent();
     unbindHandlers();
+    clearContent();
     appModal.close();
   }
 

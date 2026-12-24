@@ -64,9 +64,6 @@ function createTableView(tableSelector) {
   };
 
   function handleTableClick(event) {
-    // Do the DOM traversal and click checking
-    // call eventHandlers using ? chaining and the name of the event reference onEdit
-    // if event.target is editing call eventHandlers.onEdit?.(args)
     const target = event.target;
 
     if (!(target instanceof Element)) return;
@@ -120,10 +117,11 @@ function createTableView(tableSelector) {
       }
     }
 
+    // If the callback is an object that contains functions/methods
     eventHandlers = callbacks;
 
+    // idempotent - only add listener if there is no click listener added yet
     if (!isListening) {
-      // add the actual click listener and pass handleTableClick
       quoteTable.addEventListener("click", handleTableClick);
       isListening = true;
     }
@@ -304,6 +302,7 @@ function createTableView(tableSelector) {
 
     td.colSpan = headerColumnLength;
     td.textContent = "No Quotes Available!";
+    td.style.textAlign = "center";
     tr.appendChild(td);
 
     return tr;

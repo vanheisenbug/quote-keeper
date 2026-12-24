@@ -1,53 +1,21 @@
 import tableView from "../view/table-view.js";
 import modalController from "./modal-controller.js";
-
-// MOCK
-const quoteRecord = [];
-
-const quote1 = {
-  id: "test",
-  text: "Do not ask for a lighter burden, ask for a stronger back beech",
-  author: "NA",
-  source: "NA",
-  dateAdded: "2026-12-15T11:50:00.000Z",
-  isTrashed: false,
-  dateTrashed: null,
-};
-
-const quote2 = {
-  id: "tsaest",
-  text: "Do not ask for a lighter burden, ask for a stronger back beech",
-  author: "NA",
-  source: "NA",
-  dateAdded: "2026-12-16T08:16:00.000Z",
-  isTrashed: false,
-  dateTrashed: null,
-};
-
-quoteRecord.push(quote1);
-quoteRecord.push(quote2);
-
-const tableValue = {
-  mode: "active",
-  dataToRender: quoteRecord,
-};
-// MOCK END
+import quoteRecord from "../model/quote-record.js";
 
 function createTableController({ tableView } = {}) {
   function onLoad() {
-    // check db and get all quotes
-
-    // if there are active quotes
-    // render the table with active mode
-    tableView.renderTable(tableValue);
-
-    // bind the handlers
-    // Initializes the listeners
+    // Bind
     tableView.bindHandlers({
       onEdit: handleEdit,
       onTrash: handleTrash,
       onRestore: handleRestore,
       onPermanentDelete: handlePermanentDelete,
+    });
+
+    // Fetch model and render UI
+    tableView.renderTable({
+      mode: "active",
+      dataToRender: quoteRecord.getActiveQuotes(),
     });
   }
 
