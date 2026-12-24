@@ -57,9 +57,7 @@ function createModalView(modalSelector) {
     appModalContentContainer.replaceChildren();
   }
 
-  function open({ contentToRender, callbacks } = {}) {
-    eventHandlers = callbacks; // TODO - not yet used
-
+  function open({ contentToRender } = {}) {
     bindHandlers();
     renderContent({ content: contentToRender });
     appModal.showModal();
