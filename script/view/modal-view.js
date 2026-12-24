@@ -15,7 +15,6 @@ function createModalView(modalSelector) {
     if (!isListening) {
       appModal.addEventListener("click", handleModalClick);
       appModal.addEventListener("cancel", handleEscpKeyPress);
-      appModal.addEventListener("keyup", handleSecondEscpKeyPress);
 
       isListening = true;
     }
@@ -25,7 +24,6 @@ function createModalView(modalSelector) {
     if (isListening) {
       appModal.removeEventListener("click", handleModalClick);
       appModal.removeEventListener("cancel", handleEscpKeyPress);
-      appModal.removeEventListener("keyup", handleSecondEscpKeyPress);
       isListening = false;
     }
   }
@@ -34,7 +32,7 @@ function createModalView(modalSelector) {
     const target = event.target;
 
     // backdrop click
-    if (target.classList.contains("app-modal")) {
+    if (target === appModal) {
       close();
     }
 
@@ -48,13 +46,6 @@ function createModalView(modalSelector) {
     event.preventDefault();
 
     console.log("first press");
-  }
-
-  function handleSecondEscpKeyPress(event) {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      console.log("prevented");
-    }
   }
 
   function renderContent({ content } = {}) {
