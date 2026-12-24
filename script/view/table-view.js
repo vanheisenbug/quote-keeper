@@ -117,7 +117,7 @@ function createTableView(tableSelector) {
       }
     }
 
-    // If the callback is an object that contains functions/methods
+    // Leaving this here so handlers can be reset while callback function stays the same
     eventHandlers = callbacks;
 
     // idempotent - only add listener if there is no click listener added yet
@@ -128,9 +128,9 @@ function createTableView(tableSelector) {
   }
 
   function unbindHandlers() {
-    eventHandlers = {};
-
     if (isListening) {
+      // Moving this here so handlers are also reset along with listeners
+      eventHandlers = {};
       // remove the listener and pass handleTableClick so it gets removed
       quoteTable.removeEventListener("click", handleTableClick);
       isListening = false;

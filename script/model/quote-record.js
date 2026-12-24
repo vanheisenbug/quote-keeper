@@ -31,6 +31,16 @@ function createquoteRecord({ mainDb, backupDb } = {}) {
     return trashedQuotes;
   }
 
+  function findQuoteFromRecord(id) {
+    currentQuoteRecord = mainDb.getItem();
+
+    const quoteInRecord = currentQuoteRecord.find((quote) => quote.id === id);
+
+    if (!quoteInRecord) return false;
+
+    return structuredClone(quoteInRecord);
+  }
+
   function addNewQuote(newQuote) {
     if (!checker.isNonEmptyObject(newQuote)) {
       throw new Error(
@@ -127,6 +137,7 @@ function createquoteRecord({ mainDb, backupDb } = {}) {
     getAllQuotes,
     getActiveQuotes,
     getTrashedQuotes,
+    findQuoteFromRecord,
     addNewQuote,
     updateQuoteDetails,
     deleteQuoteFromRecord,

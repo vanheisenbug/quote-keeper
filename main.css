@@ -422,6 +422,107 @@ body:has(.app-modal[open]) {
   overflow: hidden;
 }
 
+/* FORM (injected inside .app-modal__content) */
+.app-form {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.app-form__group {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-form__input {
+  width: 100%;
+  padding: 1.35rem 0.85rem 0.5rem;
+  font: inherit;
+  color: var(--black-primary);
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  outline: none;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.app-form__input--textarea {
+  min-height: 6.5rem;
+  resize: vertical;
+  line-height: 1.4;
+}
+
+.app-form__label {
+  position: absolute;
+  top: 0.95rem;
+  left: 0.85rem;
+  font-size: 1rem;
+  color: var(--muted);
+  pointer-events: none;
+  transform-origin: left top;
+  transition:
+    transform 150ms ease,
+    color 150ms ease;
+}
+
+.app-form__input:focus {
+  border-color: var(--action);
+  box-shadow: 0 0 0 1px var(--action);
+}
+
+/* Float label when focused or populated */
+.app-form__input:focus ~ .app-form__label,
+.app-form__input:not(:placeholder-shown) ~ .app-form__label {
+  color: var(--action);
+  transform: translateY(-0.55rem) scale(0.75);
+}
+
+/* Keep label small and muted when blurred with valid text */
+.app-form__input:not(:focus):not(:placeholder-shown) ~ .app-form__label {
+  color: var(--muted);
+}
+
+.app-form__error {
+  display: none;
+  margin-top: 0.35rem;
+  font-size: 0.8rem;
+  color: var(--danger);
+}
+
+/* Blur validation via :user-invalid */
+.app-form__input:user-invalid {
+  border-color: var(--danger);
+}
+
+.app-form__input:user-invalid:focus {
+  box-shadow: 0 0 0 1px var(--danger);
+}
+
+.app-form__input:user-invalid ~ .app-form__label,
+.app-form__input:user-invalid ~ .app-form__error {
+  color: var(--danger);
+}
+
+.app-form__input:user-invalid ~ .app-form__error {
+  display: block;
+}
+
+.app-form__submit {
+  justify-self: end;
+  padding: 0.75rem 1.25rem;
+  font-weight: 600;
+  color: var(--white-primary);
+  background-color: var(--action);
+  border-radius: 8px;
+  transition: background-color 150ms ease;
+}
+
+.app-form__submit:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--action) 85%, black);
+}
+
 /* MOBILE: stack the random quote, tidy the toolbar, let the table scroll */
 @media (max-width: 768px) {
   .header {

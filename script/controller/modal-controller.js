@@ -1,12 +1,12 @@
 import modalView from "../view/modal-view.js";
 
 function createModalController({ modalView } = {}) {
-  function open() {
-    modalView.open();
+  // TODO - I will check table controller and form controller to improve this
+  // TODO - Maybe it's here where I have to check whether a modal needs to be closed
+  // or if there are values in the form
+  function open(contentToRender) {
+    modalView.open({ contentToRender });
   }
-
-  // TODO
-  function close() {}
 
   return {
     open,

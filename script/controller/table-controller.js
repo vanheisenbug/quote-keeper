@@ -1,11 +1,13 @@
 import tableView from "../view/table-view.js";
 import modalController from "./modal-controller.js";
 import quoteRecord from "../model/quote-record.js";
+import formController from "../controller/form-controller.js";
 
 function createTableController({
   tableView,
   quoteRecordModel,
-  openModal,
+  modalOpener,
+  buildForm,
 } = {}) {
   function onLoad() {
     // Bind
@@ -30,8 +32,21 @@ function createTableController({
   }
 
   function handleEdit(id) {
-    // open the modal using modal controller method reference and invoking it
-    openModal?.();
+    // check database if id exist
+    const quoteInRecord = quoteRecord.findQuoteFromRecord(id);
+
+    if (!quoteInRecord) {
+      throw new Error(`This quote does not exist on record!`);
+    }
+
+    // TODO - If I see this, I also need to check modal controller and form controller
+    // Because I feel like modal controller wrapper method needs improvement
+    const formData = {
+      action: "edit",
+      initialData: quoteInRecord,
+    };
+
+    modalOpener?.(buildForm?.(formData));
 
     console.log("edit");
   }
@@ -51,13 +66,11 @@ function createTableController({
   return { onLoad };
 }
 
-const openModal = modalController.open;
-const quoteRecordModel = quoteRecord;
-
 const tableController = createTableController({
   tableView,
-  quoteRecordModel,
-  openModal,
+  quoteRecordModel: quoteRecord,
+  modalOpener: modalController.open,
+  buildForm: formController.buildForm,
 });
 
 export default tableController;

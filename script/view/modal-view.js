@@ -1,6 +1,5 @@
 function createModalView(modalSelector) {
   let isListening = false;
-  let eventHandlers = {};
 
   const appModal = document.getElementById(modalSelector);
   const appModalContentContainer = appModal.querySelector("#app-modal-content");
@@ -42,6 +41,7 @@ function createModalView(modalSelector) {
     }
   }
 
+  // ESCP key is pressed
   function handleEscpKeyPress(event) {
     event.preventDefault();
 
