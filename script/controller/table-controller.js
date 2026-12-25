@@ -43,12 +43,10 @@ function createTableController({
     // Because I feel like modal controller wrapper method needs improvement
     const formData = {
       action: "edit",
-      initialData: quoteInRecord,
+      initialData: quoteInRecord, // the real data from record, not from form
     };
 
     modalOpener?.(buildForm?.(formData));
-
-    console.log("edit");
   }
 
   function handleTrash(id) {

@@ -2,33 +2,28 @@ function createFormView() {
   let activeForm = null;
 
   function destroyForm() {
-    // early return if there is no activeForm being tracked
     if (!activeForm) return;
 
-    // formNode is a reference to the created "form" if buildForm was previously called
     activeForm.formNode.removeEventListener("submit", handleFormSubmit);
-    // After removing the listener, remove the actual DOM node (form)
     activeForm.formNode.remove();
-    // Reset the activeForm after destroying the previously tracked built form
     activeForm = null;
   }
 
   function handleFormSubmit(event) {
     event.preventDefault();
-    // safety check
-    // return early if there is no active form tracked
+
     if (!activeForm) return;
 
+    // eventHandler here is a reference to the callbacks object
+    // It gets reset to null when destroyForm() is called
     const { initialData, eventHandlers } = activeForm;
 
-    console.log(initialData);
-    console.log(eventHandlers);
-
-    console.log("submit form");
+    // Triggers the form controller's submit method
+    eventHandlers?.onEdit?.(initialData);
   }
 
   // TODOOOOOOOOOOOO - Need to improve rendering of initialData
-  function buildForm({ mode, initialData, eventHandlers } = {}) {
+  function buildForm({ mode, initialData, callbacks = {} } = {}) {
     // Perform clean up first so existing form and its listeners are destroyed
     destroyForm();
 
@@ -37,6 +32,7 @@ function createFormView() {
     form.classList.add("app-form");
 
     const formTitle = document.createElement("p");
+    formTitle.classList.add("app-form__title");
     // TODO - will improve
     formTitle.textContent = mode === "edit" ? "Edit Quote" : "Add New Quote";
 
@@ -59,7 +55,7 @@ function createFormView() {
     const textRequiredError = document.createElement("span");
     textRequiredError.classList.add("app-form__error");
     textRequiredError.ariaLive = "polite";
-    textRequiredError.textContent = "Text is required";
+    textRequiredError.textContent = "Quote is required";
 
     textFormGroup.append(textArea, textLabel, textRequiredError);
 
@@ -114,7 +110,7 @@ function createFormView() {
     const btn = document.createElement("button");
     btn.type = "submit";
     btn.classList.add("app-form__submit");
-    btn.textContent = "Add Quote";
+    btn.textContent = mode === "edit" ? "Save Changes" : "Add Quote";
 
     form.append(
       formTitle,
@@ -126,14 +122,13 @@ function createFormView() {
 
     // Add the listener during DOM creation
     form.addEventListener("submit", handleFormSubmit);
-    console.log(mode);
 
     // Storing the created form reference to the activeForm variable
     // including its handlers
     activeForm = {
       formNode: form,
       initialData,
-      eventHandlers,
+      eventHandlers: callbacks, // Passing the method references from form controller
     };
 
     return form;

@@ -395,21 +395,32 @@ button:disabled {
 
 .app-modal__controls {
   display: flex;
-  justify-content: flex-end;
+  justify-content: center;
   padding: 0.5rem 0.5rem 0;
 }
 
 .app-modal__close-btn {
   display: grid;
   place-items: center;
-  padding: 0.25rem;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
   color: var(--muted);
   background: transparent;
   border-radius: 50%;
+  transition:
+    color 150ms ease,
+    background-color 150ms ease;
+}
+
+.app-modal__close-btn svg {
+  width: 1.75rem;
+  height: 1.75rem;
 }
 
 .app-modal__close-btn:hover {
-  color: var(--black-primary);
+  color: var(--danger);
+  background-color: color-mix(in srgb, var(--danger) 10%, transparent);
 }
 
 .app-modal__content {
@@ -428,36 +439,43 @@ body:has(.app-modal[open]) {
   gap: 1.25rem;
 }
 
+.app-form__title {
+  text-align: center;
+  font-weight: bolder;
+}
+
 .app-form__group {
   position: relative;
   display: flex;
   flex-direction: column;
 }
 
+/* Shared input styling */
 .app-form__input {
   width: 100%;
-  padding: 1.35rem 0.85rem 0.5rem;
+  padding: 1.85rem 0 0.5rem;
   font: inherit;
   color: var(--black-primary);
   background-color: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 8px;
+  border: none;
+  border-bottom: 2px solid var(--line);
   outline: none;
-  transition:
-    border-color 150ms ease,
-    box-shadow 150ms ease;
+  transition: border-color 150ms ease;
 }
 
+/* Textarea-specific sizing and text positioning */
 .app-form__input--textarea {
   min-height: 6.5rem;
-  resize: vertical;
+  padding: 2.85rem 0 0.65rem;
   line-height: 1.4;
+  resize: vertical;
 }
 
+/* Shared label styling */
 .app-form__label {
   position: absolute;
   top: 0.95rem;
-  left: 0.85rem;
+  left: 0;
   font-size: 1rem;
   color: var(--muted);
   pointer-events: none;
@@ -467,23 +485,31 @@ body:has(.app-modal[open]) {
     color 150ms ease;
 }
 
-.app-form__input:focus {
-  border-color: var(--action);
-  box-shadow: 0 0 0 1px var(--action);
+/* Textarea label: initially positioned lower */
+.app-form__input--textarea ~ .app-form__label {
+  top: 4.1rem;
 }
 
-/* Float label when focused or populated */
+/* Green bottom border when focused or populated */
+.app-form__input:focus,
+.app-form__input:not(:placeholder-shown) {
+  border-bottom-color: var(--action);
+}
+
+/* Float regular input labels */
 .app-form__input:focus ~ .app-form__label,
 .app-form__input:not(:placeholder-shown) ~ .app-form__label {
   color: var(--action);
   transform: translateY(-0.55rem) scale(0.75);
 }
 
-/* Keep label small and muted when blurred with valid text */
-.app-form__input:not(:focus):not(:placeholder-shown) ~ .app-form__label {
-  color: var(--muted);
+/* Float textarea label independently */
+.app-form__input--textarea:focus ~ .app-form__label,
+.app-form__input--textarea:not(:placeholder-shown) ~ .app-form__label {
+  transform: translateY(-2.8rem) scale(0.75);
 }
 
+/* Error message */
 .app-form__error {
   display: none;
   margin-top: 0.35rem;
@@ -493,11 +519,7 @@ body:has(.app-modal[open]) {
 
 /* Blur validation via :user-invalid */
 .app-form__input:user-invalid {
-  border-color: var(--danger);
-}
-
-.app-form__input:user-invalid:focus {
-  box-shadow: 0 0 0 1px var(--danger);
+  border-bottom-color: var(--danger);
 }
 
 .app-form__input:user-invalid ~ .app-form__label,
@@ -509,8 +531,9 @@ body:has(.app-modal[open]) {
   display: block;
 }
 
+/* Submit button */
 .app-form__submit {
-  justify-self: end;
+  /* justify-self: end; */
   padding: 0.75rem 1.25rem;
   font-weight: 600;
   color: var(--white-primary);
