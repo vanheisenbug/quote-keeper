@@ -321,6 +321,7 @@ function createTableView(tableSelector) {
     // Array of 2 button nodes
     const actionBtns = MODE_CONFIG[mode].actionButtons();
 
+    // Using spread since actionBtns is an array
     fragment.replaceChildren(...actionBtns);
 
     return fragment;

@@ -1,3 +1,5 @@
+import checker from "../utilities/checker.js";
+
 function createFormView() {
   let activeForm = null;
 
@@ -16,10 +18,54 @@ function createFormView() {
 
     // eventHandler here is a reference to the callbacks object
     // It gets reset to null when destroyForm() is called
-    const { initialData, eventHandlers } = activeForm;
+    const { formNode, initialData, eventHandlers } = activeForm;
+
+    // grab the form inputs
+    const quoteTextInput = formNode.querySelector("#text");
+    const authorInput = formNode.querySelector("#author");
+    const sourceInput = formNode.querySelector("#source");
+
+    const quoteTextInputValue = quoteTextInput.value;
+    const authorInputValue = authorInput.value;
+    const sourceInputValue = sourceInput.value;
+
+    // TODOOOOO - this whole thing is a mess. Will work on this tomorrow
+    if (!checker.isNonEmptyString(quoteTextInputValue.trim())) {
+      const errorDisplay = quoteTextInput
+        .closest(".app-form__group")
+        .querySelector(".app-form__error");
+      errorDisplay.style.display = "block";
+      return;
+    }
+
+    if (!checker.isNonEmptyString(authorInputValue.trim())) {
+      const errorDisplay = authorInput
+        .closest(".app-form__group")
+        .querySelector(".app-form__error");
+      errorDisplay.style.display = "block";
+      return;
+    }
+
+    if (!checker.isNonEmptyString(sourceInputValue.trim())) {
+      const errorDisplay = sourceInput
+        .closest(".app-form__group")
+        .querySelector(".app-form__error");
+      errorDisplay.style.display = "block";
+      return;
+    }
+    // TODO - Need to handle careful validation first before passing it to the controller as args
+
+    const quoteInputValues = {
+      text: quoteTextInputValue.trim(),
+      author: authorInputValue.trim(),
+      source: sourceInputValue.trim(),
+    };
 
     // Triggers the form controller's submit method
-    eventHandlers?.onEdit?.(initialData);
+    eventHandlers?.onEdit?.({
+      initialQuoteData: initialData,
+      formQuoteValues: quoteInputValues,
+    });
   }
 
   // TODOOOOOOOOOOOO - Need to improve rendering of initialData

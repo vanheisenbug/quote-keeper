@@ -16,12 +16,19 @@ function createFormController({ formView }) {
   }
 
   // Called by form view when edit form is submitted
-  function handleQuoteEdit(initialQuoteData) {
-    console.log("event handler to edit is invoked");
-    console.log(initialQuoteData);
+  function handleQuoteEdit({ initialQuoteData, formQuoteValues }) {
+    if (formQuoteValues.text === initialQuoteData.text) {
+      console.log("No changes in quote text");
+    }
+    if (formQuoteValues.author === initialQuoteData.author) {
+      console.log("No changes in quote author");
+    }
+    if (formQuoteValues.source === initialQuoteData.source) {
+      console.log("No changes in quote source");
+    }
 
-    // TODO - check form if something has changed
-    // TODO - I do not have a method that actually submits the form yet
+    console.log("A change has happened");
+    // TODO - will work on this tomorrow
   }
 
   return {
