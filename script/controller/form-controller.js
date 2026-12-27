@@ -23,7 +23,9 @@ function createFormController({ formView }) {
     }
   }
 
-  function handleAddQuote() {
+  function handleAddQuote({ formQuoteValues }) {
+    // call the model to hydrate the values into a valid quote object
+    // save the hydrated quote state to the quote record
     console.log("adding new quotes"); // TODO - need to handle adding
   }
 

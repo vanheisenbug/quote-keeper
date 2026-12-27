@@ -1,5 +1,3 @@
-import checker from "../utilities/checker.js";
-
 function createFormView() {
   let activeForm = null;
 
@@ -16,8 +14,6 @@ function createFormView() {
 
     if (!activeForm) return;
 
-    // eventHandler here is a reference to the callbacks object
-    // It gets reset to null when destroyForm() is called
     const { mode, formNode, initialData, eventHandlers } = activeForm;
 
     // grab the form inputs
@@ -25,52 +21,51 @@ function createFormView() {
     const authorInput = formNode.querySelector("#author");
     const sourceInput = formNode.querySelector("#source");
 
-    const quoteTextInputValue = quoteTextInput.value;
-    const authorInputValue = authorInput.value;
-    const sourceInputValue = sourceInput.value;
+    const validQuoteEntry = validateFormEntry({
+      text: quoteTextInput,
+      author: authorInput,
+      source: sourceInput,
+    });
 
-    // TODOOOOO - this whole thing is a mess. Will work on this tomorrow
-    if (!checker.isNonEmptyString(quoteTextInputValue.trim())) {
-      const errorDisplay = quoteTextInput
-        .closest(".app-form__group")
-        .querySelector(".app-form__error");
-      errorDisplay.style.display = "block";
-      return;
-    }
-
-    if (!checker.isNonEmptyString(authorInputValue.trim())) {
-      const errorDisplay = authorInput
-        .closest(".app-form__group")
-        .querySelector(".app-form__error");
-      errorDisplay.style.display = "block";
-      return;
-    }
-
-    if (!checker.isNonEmptyString(sourceInputValue.trim())) {
-      const errorDisplay = sourceInput
-        .closest(".app-form__group")
-        .querySelector(".app-form__error");
-      errorDisplay.style.display = "block";
-      return;
-    }
-    // TODO - Need to handle careful validation first before passing it to the controller as args
-
-    const quoteInputValues = {
-      text: quoteTextInputValue.trim(),
-      author: authorInputValue.trim(),
-      source: sourceInputValue.trim(),
-    };
+    if (!validQuoteEntry) return;
 
     if (mode === "add") {
-      eventHandlers?.onAdd?.();
-      // TODO - not yet done
+      eventHandlers?.onAdd?.({ formQuoteValues: validQuoteEntry });
     } else if (mode == "edit") {
-      // Triggers the form controller's edit method
       eventHandlers?.onEdit?.({
         initialQuoteData: initialData,
-        formQuoteValues: quoteInputValues,
+        formQuoteValues: validQuoteEntry,
       });
     }
+  }
+
+  function validateFormEntry(entry = {}) {
+    const trimmedInputValues = {
+      text: entry.text.value.trim(),
+      author: entry.author.value.trim(),
+      source: entry.source.value.trim(),
+    };
+
+    const emptyInput = [];
+
+    Object.keys(trimmedInputValues).forEach((key) => {
+      if (trimmedInputValues[key] === "") {
+        emptyInput.push(key);
+      }
+    });
+
+    if (emptyInput.length > 0) {
+      emptyInput.forEach((input) => {
+        const formGroup = entry[input].closest(".app-form__group");
+        const errorDisplay = formGroup.querySelector(".app-form__error");
+
+        errorDisplay.style.display = "block";
+      });
+
+      return;
+    }
+
+    return trimmedInputValues;
   }
 
   // TODOOOOOOOOOOOO - Need to improve rendering of initialData
