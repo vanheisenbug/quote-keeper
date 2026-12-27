@@ -1,3 +1,5 @@
 import tableController from "./script/controller/table-controller.js";
 
-tableController.onLoad();
+tableController.renderTable({
+  tableRenderMode: "active",
+});

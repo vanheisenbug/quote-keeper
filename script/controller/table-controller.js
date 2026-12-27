@@ -9,22 +9,34 @@ function createTableController({
   modalOpener,
   buildForm,
 } = {}) {
-  function onLoad() {
-    // Bind
-    tableView.bindHandlers({
-      onEdit: handleEdit,
-      onTrash: handleTrash,
-      onRestore: handleRestore,
-      onPermanentDelete: handlePermanentDelete,
-    });
+  function renderTable({ tableRenderMode }) {
+    if (tableRenderMode === "active") {
+      // Binds only the necessary handlers for active quotes
+      tableView.bindHandlers({
+        onEdit: handleEdit,
+        onTrash: handleTrash,
+      });
 
-    // Fetch model and render UI
-    tableView.renderTable({
-      mode: "active",
-      dataToRender: quoteRecordModel.getActiveQuotes(),
-    });
+      tableView.renderTable({
+        mode: tableRenderMode,
+        dataToRender: quoteRecordModel.getActiveQuotes(),
+      });
+    } else if (tableRenderMode === "trashed") {
+      // Binds only the handlers for trashed quotes
+      tableView.bindHandlers({
+        onRestore: handleRestore,
+        onPermanentDelete: handlePermanentDelete,
+      });
+
+      tableView.renderTable({
+        mode: tableRenderMode,
+        dataToRender: quoteRecordModel.getTrashedQuotes(),
+      });
+    }
   }
 
+  // TODO - probably doesn't need this since table is always there
+  // Will probably change this to unRenderTable
   function onUnload() {
     // Do any DOM clearing if needed
     // Removes the listeners
@@ -61,7 +73,7 @@ function createTableController({
     console.log("delete");
   }
 
-  return { onLoad };
+  return { renderTable };
 }
 
 const tableController = createTableController({

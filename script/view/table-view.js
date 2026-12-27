@@ -76,23 +76,20 @@ function createTableView(tableSelector) {
 
     if (!row) return;
 
-    const id = row.id;
+    const id = row?.id;
 
-    if (btn.dataset.action === "edit-btn") {
-      eventHandlers.onEdit?.(id);
-    }
+    if (!id) return;
 
-    if (btn.dataset.action === "trash-btn") {
-      eventHandlers.onTrash?.(id);
-    }
+    const actionMap = {
+      "edit-btn": eventHandlers.onEdit,
+      "trash-btn": eventHandlers.onTrash,
+      "restore-btn": eventHandlers.onRestore,
+      "permanent-delete-btn": eventHandlers.onPermanentDelete,
+    };
 
-    if (btn.dataset.action === "restore-btn") {
-      eventHandlers.onRestore?.(id);
-    }
+    console.log(btn.dataset.action);
 
-    if (btn.dataset.action === "permanent-delete-btn") {
-      eventHandlers.onPermanentDelete?.(id);
-    }
+    actionMap[btn.dataset.action]?.(id);
   }
 
   function bindHandlers(callbacks) {
@@ -102,22 +99,30 @@ function createTableView(tableSelector) {
       );
     }
 
-    const validHandlers = [
+    // So I could use the loop below this, I am using Set([])
+    const validHandlers = new Set([
       "onEdit",
       "onTrash",
       "onRestore",
       "onPermanentDelete",
-    ];
+    ]);
 
-    for (const handler of validHandlers) {
-      if (typeof callbacks[handler] !== "function") {
+    // Only validate the keys actually passed in for the current mode
+    for (const [key, fn] of Object.entries(callbacks)) {
+      if (!validHandlers.has(key)) {
+        throw new TypeError(`Unknown handler key: ${key}`);
+      }
+
+      if (typeof fn !== "function") {
         throw new TypeError(
-          `<callbacks> must contain functions! Received: ${handler}`,
+          `<callbacks> must contain functions! Received ${typeof fn} for ${key}`,
         );
       }
     }
 
     // Leaving this here so handlers can be reset while callback function stays the same
+    // I now confirmed that this indeed overwrites previous eventHandler objects
+    // So I do not have to call unbindHandlers on multiple renders
     eventHandlers = callbacks;
 
     // idempotent - only add listener if there is no click listener added yet
