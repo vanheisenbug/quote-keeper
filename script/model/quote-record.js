@@ -71,20 +71,22 @@ function createquoteRecord({ mainDb, backupDb } = {}) {
     return mainDb.setItem(currentQuoteRecord);
   }
 
-  function updateQuoteDetails({ id, text = "", author = "", source = "" }) {
+  function updateQuoteDetails({ id, text, author, source }) {
     currentQuoteRecord = mainDb.getItem();
 
     const { index, hydratedQuote } = hydrateQuoteFoundInRecord(id);
 
-    if (text !== "") {
+    const currentQuote = hydratedQuote.getState();
+
+    if (currentQuote.text !== text) {
       hydratedQuote.setText(text);
     }
 
-    if (author !== "") {
+    if (currentQuote.author !== author) {
       hydratedQuote.setAuthor(author);
     }
 
-    if (source !== "") {
+    if (currentQuote.source !== source) {
       hydratedQuote.setSource(source);
     }
 

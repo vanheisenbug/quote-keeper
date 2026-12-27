@@ -1,4 +1,5 @@
 import modalView from "../view/modal-view.js";
+console.log("modalc");
 
 function createModalController({ modalView } = {}) {
   // TODO - I will check table controller and form controller to improve this
@@ -8,8 +9,13 @@ function createModalController({ modalView } = {}) {
     modalView.open({ contentToRender });
   }
 
+  function close() {
+    modalView.close();
+  }
+
   return {
     open,
+    close,
   };
 }
 

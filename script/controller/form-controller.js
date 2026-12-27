@@ -1,6 +1,13 @@
+import quoteRecord from "../model/quote-record.js";
 import formView from "../view/form-view.js";
+import modalController from "./modal-controller.js";
+import tableController from "./table-controller.js";
+console.log(tableController);
+debugger;
 
-function createFormController({ formView }) {
+console.log("formc");
+
+function createFormController({ formView, tableRowUpdater, modalCloser }) {
   // The binding of handlers are also created as the form is built
   function buildForm({ action, initialData } = {}) {
     if (action === "edit") {
@@ -24,25 +31,41 @@ function createFormController({ formView }) {
   }
 
   function handleAddQuote({ formQuoteValues }) {
+    console.log(formQuoteValues);
     // call the model to hydrate the values into a valid quote object
     // save the hydrated quote state to the quote record
-    console.log("adding new quotes"); // TODO - need to handle adding
   }
 
   // Called by form view when edit form is submitted
   function handleQuoteEdit({ initialQuoteData, formQuoteValues }) {
-    if (formQuoteValues.text === initialQuoteData.text) {
-      console.log("No changes in quote text");
-    }
-    if (formQuoteValues.author === initialQuoteData.author) {
-      console.log("No changes in quote author");
-    }
-    if (formQuoteValues.source === initialQuoteData.source) {
-      console.log("No changes in quote source");
+    const formQuoteKey = Object.keys(formQuoteValues);
+
+    const hasChanges = formQuoteKey.some((key) => {
+      return formQuoteValues[key] !== initialQuoteData[key];
+    });
+
+    // If there is no changes
+    if (!hasChanges) {
+      console.log("No changes made! Will not submit form!");
+      return;
     }
 
-    console.log("A change has happened");
-    // TODO - will work on this tomorrow
+    // TODO - not so elegant
+    const validQuoteFormat = {
+      id: initialQuoteData.id,
+      text: formQuoteValues.text,
+      author: formQuoteValues.author,
+      source: formQuoteValues.source,
+    };
+
+    const isAdded = quoteRecord.updateQuoteDetails(validQuoteFormat);
+
+    if (!isAdded) {
+      throw new Error("Something went wrong while updating quote.");
+    }
+
+    tableRowUpdater?.(validQuoteFormat.id);
+    modalCloser?.();
   }
 
   return {
@@ -52,6 +75,8 @@ function createFormController({ formView }) {
 
 const formController = createFormController({
   formView,
+  modalCloser: modalController.close,
+  // tableRowUpdater: tableController.updateTableRow,
 });
 
 export default formController;

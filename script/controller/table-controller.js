@@ -3,6 +3,8 @@ import modalController from "./modal-controller.js";
 import quoteRecord from "../model/quote-record.js";
 import formController from "../controller/form-controller.js";
 
+console.log("tablec");
+
 function createTableController({
   tableView,
   quoteRecordModel,
@@ -73,7 +75,11 @@ function createTableController({
     console.log("delete");
   }
 
-  return { renderTable };
+  function updateTableRow(rowId) {
+    tableView.updateTableRow(rowId);
+  }
+
+  return { renderTable, updateTableRow };
 }
 
 const tableController = createTableController({

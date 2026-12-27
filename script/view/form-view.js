@@ -27,6 +27,7 @@ function createFormView() {
       source: sourceInput,
     });
 
+    // TODO - not satisfied with this for now
     if (!validQuoteEntry) return;
 
     if (mode === "add") {
@@ -39,6 +40,7 @@ function createFormView() {
     }
   }
 
+  // Will redo this function TODOOOOOOOOOOOOOOOOO
   function validateFormEntry(entry = {}) {
     const trimmedInputValues = {
       text: entry.text.value.trim(),
@@ -54,6 +56,15 @@ function createFormView() {
       }
     });
 
+    // TODO not good code
+    Object.keys(trimmedInputValues).forEach((input) => {
+      const formGroup = entry[input].closest(".app-form__group");
+      const errorDisplay = formGroup.querySelector(".app-form__error");
+
+      errorDisplay.style.display = "none";
+    });
+
+    // TODO - not good code
     if (emptyInput.length > 0) {
       emptyInput.forEach((input) => {
         const formGroup = entry[input].closest(".app-form__group");

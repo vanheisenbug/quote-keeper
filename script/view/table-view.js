@@ -330,10 +330,16 @@ function createTableView(tableSelector) {
     return fragment;
   }
 
+  function updateTableRow(rowId) {
+    const tableRow = quoteTable.querySelector(rowId);
+    console.log(tableRow);
+  }
+
   return {
     renderTable,
     bindHandlers,
     unbindHandlers,
+    updateTableRow,
   };
 }
 
