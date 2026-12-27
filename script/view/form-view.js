@@ -18,7 +18,7 @@ function createFormView() {
 
     // eventHandler here is a reference to the callbacks object
     // It gets reset to null when destroyForm() is called
-    const { formNode, initialData, eventHandlers } = activeForm;
+    const { mode, formNode, initialData, eventHandlers } = activeForm;
 
     // grab the form inputs
     const quoteTextInput = formNode.querySelector("#text");
@@ -61,11 +61,16 @@ function createFormView() {
       source: sourceInputValue.trim(),
     };
 
-    // Triggers the form controller's submit method
-    eventHandlers?.onEdit?.({
-      initialQuoteData: initialData,
-      formQuoteValues: quoteInputValues,
-    });
+    if (mode === "add") {
+      eventHandlers?.onAdd?.();
+      // TODO - not yet done
+    } else if (mode == "edit") {
+      // Triggers the form controller's edit method
+      eventHandlers?.onEdit?.({
+        initialQuoteData: initialData,
+        formQuoteValues: quoteInputValues,
+      });
+    }
   }
 
   // TODOOOOOOOOOOOO - Need to improve rendering of initialData
@@ -172,6 +177,7 @@ function createFormView() {
     // Storing the created form reference to the activeForm variable
     // including its handlers
     activeForm = {
+      mode,
       formNode: form,
       initialData,
       eventHandlers: callbacks, // Passing the method references from form controller

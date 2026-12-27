@@ -80,16 +80,14 @@ function createTableView(tableSelector) {
 
     if (!id) return;
 
-    const actionMap = {
+    const tableActionMap = {
       "edit-btn": eventHandlers.onEdit,
       "trash-btn": eventHandlers.onTrash,
       "restore-btn": eventHandlers.onRestore,
       "permanent-delete-btn": eventHandlers.onPermanentDelete,
     };
 
-    console.log(btn.dataset.action);
-
-    actionMap[btn.dataset.action]?.(id);
+    tableActionMap[btn.dataset.action]?.(id);
   }
 
   function bindHandlers(callbacks) {
