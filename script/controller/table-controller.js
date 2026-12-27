@@ -3,6 +3,19 @@ import modalController from "./modal-controller.js";
 import quoteRecord from "../model/quote-record.js";
 import formController from "../controller/form-controller.js";
 
+// The error happens here...
+// Dev tool doesn't log tablec
+// Which means when form-controller.js module is loaded
+// It tries to use tableRowUpdater at line 77 of form-controller.js
+// It calls tableController from the import and reads table controller
+// but table controller also imports form-controller.js
+// via buildForm in line 95
+// it calls form-controller but it is stuck with waiting for table-controller so the line 80 export
+// in the form-controller isn't reached yet
+// hence, it creates a loop
+// and someone, JS is firing a reference error since both modules could not somehow
+// communicate
+// mannnnnnnnnnnnnnnnnn
 console.log("tablec");
 
 function createTableController({

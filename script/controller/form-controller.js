@@ -2,8 +2,6 @@ import quoteRecord from "../model/quote-record.js";
 import formView from "../view/form-view.js";
 import modalController from "./modal-controller.js";
 import tableController from "./table-controller.js";
-console.log(tableController);
-debugger;
 
 console.log("formc");
 
@@ -76,7 +74,7 @@ function createFormController({ formView, tableRowUpdater, modalCloser }) {
 const formController = createFormController({
   formView,
   modalCloser: modalController.close,
-  // tableRowUpdater: tableController.updateTableRow,
+  tableRowUpdater: tableController.updateTableRow,
 });
 
 export default formController;
