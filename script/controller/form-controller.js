@@ -1,12 +1,21 @@
 function createFormController() {
   let isInitialized = false;
 
+  let newQuoteAdder = null;
   let quoteDetailsUpdater = null;
   let formUi = null;
   let tableRowUpdater = null;
+  let tableRowAdder = null;
   let modalCloser = null;
 
-  function init({ updateQuoteDetails, formView, updateTableRow, closeModal }) {
+  function init({
+    formView,
+    closeModal,
+    addNewTableRow,
+    updateTableRow,
+    addNewQuote,
+    updateQuoteDetails,
+  }) {
     // Idempotent
     if (isInitialized) {
       throw new Error(
@@ -15,12 +24,20 @@ function createFormController() {
     }
 
     // Check
+    if (!addNewQuote) {
+      throw new Error(`addNewQuote cannot be ${addNewQuote}`);
+    }
+
     if (!updateQuoteDetails) {
       throw new Error(`updateQuoteDetails cannot be ${updateQuoteDetails}`);
     }
 
     if (!formView) {
       throw new Error(`formView cannot be ${formView}`);
+    }
+
+    if (!addNewTableRow) {
+      throw new Error(`addNewTableRow cannot be ${addNewTableRow}`);
     }
 
     if (!updateTableRow) {
@@ -31,9 +48,13 @@ function createFormController() {
       throw new Error(`closeModal cannot be ${closeModal}`);
     }
 
-    // Assign
+    // Model method pointers
+    newQuoteAdder = addNewQuote;
     quoteDetailsUpdater = updateQuoteDetails;
+
+    // View method pointers through controller
     formUi = formView;
+    tableRowAdder = addNewTableRow;
     tableRowUpdater = updateTableRow;
     modalCloser = closeModal;
 
@@ -62,7 +83,7 @@ function createFormController() {
     if (action === "edit") {
       // returns a form with bound handlers
       return formUi.buildForm({
-        mode: action,
+        action,
         initialData,
         callbacks: {
           onEdit: handleQuoteEdit, // The actual binding of handlers
@@ -70,7 +91,7 @@ function createFormController() {
       });
     } else if (action === "add") {
       return formUi.buildForm({
-        mode: action,
+        action,
         initialData,
         callbacks: {
           onAdd: handleAddQuote, // The actual binding of handlers
@@ -79,10 +100,41 @@ function createFormController() {
     }
   }
 
-  function handleAddQuote({ formQuoteValues }) {
-    console.log(formQuoteValues);
-    // call the model to hydrate the values into a valid quote object
-    // save the hydrated quote state to the quote record
+  function handleAddQuote({ action, formQuoteValues }) {
+    // perform the init invocation check
+    checkIsInitialized();
+
+    const addRequest = newQuoteAdder?.(formQuoteValues);
+
+    // I can now do this after changing my method in quote-record to return an object
+    if (addRequest?.status !== "success") {
+      throw new Error(
+        `Unable to add new quote! Something went wrong! Received: ${formQuoteValues}`,
+      );
+    }
+
+    // Success log
+    console.log("Successfully added new quote!");
+
+    // TODO - if for some reason action is not valued as "add"
+    // it will default tableMode to "trashed" which may not be what
+    // I would expect but will keep this for now
+    // Since I might actually need this
+    const tableMode = action === "add" ? "active" : "trashed";
+
+    // Once added, call the table controller method
+    // To update the table view UI
+    // Passing the quote's status which is active to let table UI build a new row
+    // With correct action buttons
+
+    // update the table UI to reflect new quote added
+    tableRowAdder?.({
+      tableMode,
+      newQuote: addRequest.payload,
+    });
+
+    // close the modal
+    modalCloser?.();
   }
 
   // Called by form view when edit form is submitted
@@ -113,7 +165,9 @@ function createFormController() {
     const isUpdated = quoteDetailsUpdater?.(newQuoteValue);
 
     if (!isUpdated) {
-      throw new Error("Something went wrong while updating quote.");
+      throw new Error(
+        `Unable to update quote! Something went wrong while updating. Received ${newQuoteValue}`,
+      );
     }
 
     console.log("Successfully updated!");

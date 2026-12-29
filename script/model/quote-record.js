@@ -137,10 +137,24 @@ function createquoteRecord() {
 
     // Builds a quote object with methods
     const hydratedQuote = quoteFactory(newQuote);
+    const newQuoteState = hydratedQuote.getState();
 
-    currentQuoteRecord.push(hydratedQuote.getState());
+    currentQuoteRecord.push(newQuoteState);
 
-    return mainDb.setItem(currentQuoteRecord);
+    const isSaved = mainDb.setItem(currentQuoteRecord);
+
+    if (!isSaved) {
+      throw new Error(`Unable to save to local storage! Received: ${newQuote}`);
+    }
+
+    // I am doing this so I do not have to
+    // create another method that both adds and return what was added
+    // Will probably need this format when dealing
+    // with API in the future anyway
+    return {
+      status: "success",
+      payload: newQuoteState,
+    };
   }
 
   function deleteQuoteFromRecord(id) {

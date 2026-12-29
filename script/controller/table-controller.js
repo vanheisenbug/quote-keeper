@@ -128,6 +128,15 @@ function createTableController() {
     console.log("delete");
   }
 
+  // View Method Wrapper called by other controllers to access the table view
+  function addNewTableRow({ tableMode, newQuote }) {
+    // Perform checking if init is invoked first
+    checkIsInitialized();
+
+    tableUi.addNewTableRow({ tableMode, rowData: newQuote });
+  }
+
+  // View Method Wrapper called by other controllers to access the table view
   function updateTableRow(newRowData = {}) {
     // Perform checking if init is invoked first
     checkIsInitialized();
@@ -142,6 +151,7 @@ function createTableController() {
   return {
     init,
     renderTable,
+    addNewTableRow,
     updateTableRow,
   };
 }

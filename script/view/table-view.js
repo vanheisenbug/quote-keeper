@@ -330,6 +330,33 @@ function createTableView(tableSelector) {
     return fragment;
   }
 
+  // The one that calls buildTableRow and appends to the table UI
+  function addNewTableRow({ tableMode, rowData }) {
+    // repeating pattern already done in render table
+    // This is the one that calls the MODE_CONFIG's "actionButton" props
+    // that returns an array of button nodes based on tableMode
+    const tableActionBtns = buildTableRowActionBtns(tableMode);
+
+    // Right now, I expect tableMode to always be "active"
+    // So this here should always point to MODE_CONFIG's active props
+    const currentModeConfig = MODE_CONFIG[tableMode];
+
+    // my buildTableRow method must have this format
+    // Because a table row's action buttons depend on the table tableMode
+    const validRowData = {
+      id: rowData.id,
+      text: rowData.text,
+      author: rowData.author,
+      source: rowData.source,
+      dateValue: rowData[currentModeConfig.dataKey], // rowData[dateAdded]
+      actions: tableActionBtns,
+    };
+
+    const tableRow = buildTableRow(validRowData, "quote-table__row");
+
+    quoteTable.appendChild(tableRow);
+  }
+
   function updateTableRow({ id, text, author, source } = {}) {
     const tableRow = quoteTable.querySelector(`[id="${id}"]`);
 
@@ -348,6 +375,7 @@ function createTableView(tableSelector) {
     renderTable,
     bindHandlers,
     unbindHandlers,
+    addNewTableRow,
     updateTableRow,
   };
 }

@@ -14,7 +14,7 @@ function createFormView() {
 
     if (!activeForm) return;
 
-    const { mode, formNode, initialData, eventHandlers } = activeForm;
+    const { action, formNode, initialData, eventHandlers } = activeForm;
 
     // grab the form inputs
     const quoteTextInput = formNode.querySelector("#text");
@@ -30,9 +30,13 @@ function createFormView() {
     // TODO - not satisfied with this for now
     if (!validQuoteEntry) return;
 
-    if (mode === "add") {
-      eventHandlers?.onAdd?.({ formQuoteValues: validQuoteEntry });
-    } else if (mode == "edit") {
+    if (action === "add") {
+      // I am passing the action here
+      // Because I have to build a new table row once added
+      // And the table row builder formats and build
+      // the table row based on action
+      eventHandlers?.onAdd?.({ action, formQuoteValues: validQuoteEntry });
+    } else if (action == "edit") {
       eventHandlers?.onEdit?.({
         initialQuoteData: initialData,
         formQuoteValues: validQuoteEntry,
@@ -80,7 +84,7 @@ function createFormView() {
   }
 
   // TODOOOOOOOOOOOO - Need to improve rendering of initialData
-  function buildForm({ mode, initialData, callbacks = {} } = {}) {
+  function buildForm({ action, initialData, callbacks = {} } = {}) {
     // Perform clean up first so existing form and its listeners are destroyed
     destroyForm();
 
@@ -91,7 +95,7 @@ function createFormView() {
     const formTitle = document.createElement("p");
     formTitle.classList.add("app-form__title");
     // TODO - will improve
-    formTitle.textContent = mode === "edit" ? "Edit Quote" : "Add New Quote";
+    formTitle.textContent = action === "edit" ? "Edit Quote" : "Add New Quote";
 
     const textFormGroup = document.createElement("div");
     textFormGroup.classList.add("app-form__group");
@@ -102,7 +106,7 @@ function createFormView() {
     textArea.maxLength = 180;
     textArea.placeholder = " ";
     textArea.autocomplete = "off";
-    textArea.value = mode === "edit" ? initialData.text : "";
+    textArea.value = action === "edit" ? initialData.text : "";
 
     const textLabel = document.createElement("label");
     textLabel.htmlFor = "text";
@@ -126,7 +130,7 @@ function createFormView() {
     authorInput.maxlength = 150;
     authorInput.placeholder = " ";
     authorInput.autocomplete = "off";
-    authorInput.value = mode === "edit" ? initialData.author : "";
+    authorInput.value = action === "edit" ? initialData.author : "";
 
     const authorLabel = document.createElement("label");
     authorLabel.htmlFor = "author";
@@ -150,7 +154,7 @@ function createFormView() {
     sourceInput.maxlength = 150;
     sourceInput.placeholder = " ";
     sourceInput.autocomplete = "off";
-    sourceInput.value = mode === "edit" ? initialData.source : "";
+    sourceInput.value = action === "edit" ? initialData.source : "";
 
     const sourceLabel = document.createElement("label");
     sourceLabel.htmlFor = "source";
@@ -167,7 +171,7 @@ function createFormView() {
     const btn = document.createElement("button");
     btn.type = "submit";
     btn.classList.add("app-form__submit");
-    btn.textContent = mode === "edit" ? "Save Changes" : "Add Quote";
+    btn.textContent = action === "edit" ? "Save Changes" : "Add Quote";
 
     form.append(
       formTitle,
@@ -183,7 +187,7 @@ function createFormView() {
     // Storing the created form reference to the activeForm variable
     // including its handlers
     activeForm = {
-      mode,
+      action,
       formNode: form,
       initialData,
       eventHandlers: callbacks, // Passing the method references from form controller

@@ -40,8 +40,10 @@ modalController.init({ modalView });
 
 // Start the form controller
 formController.init({
+  addNewQuote: quoteRecord.addNewQuote,
   updateQuoteDetails: quoteRecord.updateQuoteDetails,
   formView,
+  addNewTableRow: tableController.addNewTableRow,
   updateTableRow: tableController.updateTableRow,
   closeModal: modalController.close,
 });
