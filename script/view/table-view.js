@@ -331,12 +331,7 @@ function createTableView(tableSelector) {
   }
 
   function updateTableRow(rowId) {
-    const tableRowIdSelector = `#${rowId}`;
-
-    console.log(quoteTable);
-
-    const tableRow = quoteTable.querySelector(tableRowIdSelector);
-    console.log(tableRow);
+    const tableRow = quoteTable.querySelector(`[id="${rowId}"]`);
   }
 
   return {
