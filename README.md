@@ -1,25 +1,33 @@
-## I did some research and watched a fiew confusing tutorials but AI gave me an idea
+## To properly solve this, I have to picture out how my entire app starts
 
-## It appears that I have already been doing the same pattern between my Controller and View
+1. on page load, the app needs to render one random quote so random-quote-controller
+2. Then it needs to render my toolbar UI generated via JS
+3. It then loads the pagination UI generated via JS
+4. Then it renders the quote table which renders active quotes/trashed quotes and button UIs
 
-## Particularly, bindHandler invocation in controller which initializes the view's internal eventHandler state
+Before any of the 4 renders above, it needs to consume an actual quote record
+So I need to have a way to give all of these controllers access to quote-record
 
-## And view triggers whatever callback methods were passed from the Controller
+# Right now, my Views have no imports except for 2:
 
-## The tutorials I watched were kinda confusing and were advising to use leaf files
+1. table-view
+2. toolbar-view
 
-## They were old videos so probably the AI recommendation is what real world dev uses now
+They both depend on the utility modules (checker, node-builder, and formatter)
+->>>> These should be injected, not imported inside these View modules
 
-## Solution:
+# My Models also currently depends on checker, another model and the database adapters
 
-# Instead of actually creating another module or a leaf module,
+->>>> I guess they should be injected too
 
-# I'll just utilize my main.js as the entry point
+# My Controllers is where I will have to also make init methods for injecting dependencies
 
-# Since it was its job anyway
+# Or maybe I inject them on instantation
 
-# I'll make init methods in my controllers to init them and give them their dependencies
+# form, modal, table and toolbar all have multiple dependencies
 
-# So this is why back then I saw init method calls in main when I viewed frontend master's source code
+###### Right now, the error happens in form-controller and table-controller due to circular dependency
 
-# Now I finally kinda understand the purpose of init. I have been using them incorrectly at some point
+# form controller imports table controller and table controller imports form controller
+
+# toolbar controller is also another error waiting to be discovered
