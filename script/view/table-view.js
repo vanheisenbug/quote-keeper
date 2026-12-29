@@ -332,6 +332,7 @@ function createTableView(tableSelector) {
 
   function updateTableRow(rowId) {
     const tableRow = quoteTable.querySelector(`[id="${rowId}"]`);
+    // TODO ---->>> Will update the table row UI
   }
 
   return {
