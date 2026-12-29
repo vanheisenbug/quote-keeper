@@ -16,7 +16,6 @@ import formController from "../controller/form-controller.js";
 // and someone, JS is firing a reference error since both modules could not somehow
 // communicate
 // mannnnnnnnnnnnnnnnnn
-console.log("tablec");
 
 function createTableController({
   tableView,
