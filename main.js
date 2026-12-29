@@ -10,6 +10,8 @@ import quoteRecord from "./script/model/quote-record.js";
 
 // View Imports
 import toolbarView from "./script/view/toolbar-view.js";
+import modalView from "./script/view/modal-view.js";
+import formView from "./script/view/form-view.js";
 
 // Controller Imports
 import toolbarController from "./script/controller/toolbar-controller.js";
@@ -53,6 +55,21 @@ toolbarController.init({
 // Now that toolbar controller is initialized
 // render the toolbar since it's the next UI generated via JS
 toolbarController.renderToolbar();
+
+// Since toolbar needs a modal and a form
+// when add new quote btn is clicked
+// I have to initialized modal and form here
+
+// Start with the modal
+modalController.init({ modalView });
+
+// Next is the form
+formController.init({
+  updateQuoteDetails: quoteRecord.updateQuoteDetails,
+  formView,
+  updateTableRow: tableController.updateTableRow,
+  closeModal: modalController.close,
+});
 
 // render the pagination since it's generated below toolbar via JS
 // ------------TODO

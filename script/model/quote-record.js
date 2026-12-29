@@ -18,7 +18,7 @@ function createquoteRecord() {
   function checkIsInitialized() {
     if (!isInitialized) {
       throw new Error(
-        `Module <init> is not yet invoked with valid dependencies! Call init() first!`,
+        `quoteRecord <init> is not yet invoked with valid dependencies! Call init() first!`,
       );
     }
   }
@@ -33,7 +33,7 @@ function createquoteRecord() {
     // I'll probably TODO this for refinement ahahah
     if (isInitialized) {
       throw new Error(
-        `init method is already invoked somewhere! Find it Michael Van! Haha`,
+        `quoteRecord init method is already invoked somewhere! Find it Michael Van! Haha`,
       );
     }
 

@@ -1,14 +1,67 @@
-import quoteRecord from "../model/quote-record.js";
-import formView from "../view/form-view.js";
-import modalController from "./modal-controller.js";
-// import tableController from "./table-controller.js";
+function createFormController() {
+  let isInitialized = false;
 
-function createFormController({ formView, tableRowUpdater, modalCloser }) {
+  let quoteDetailsUpdater = null;
+  let formUi = null;
+  let tableRowUpdater = null;
+  let modalCloser = null;
+
+  function init({ updateQuoteDetails, formView, updateTableRow, closeModal }) {
+    // Idempotent
+    if (isInitialized) {
+      throw new Error(
+        `formController init method is already invoked somewhere! Find it Michael Van! Haha`,
+      );
+    }
+
+    // Check
+    if (!updateQuoteDetails) {
+      throw new Error(`updateQuoteDetails cannot be ${updateQuoteDetails}`);
+    }
+
+    if (!formView) {
+      throw new Error(`formView cannot be ${formView}`);
+    }
+
+    if (!updateTableRow) {
+      throw new Error(`updateTableRow cannot be ${updateTableRow}`);
+    }
+
+    if (!closeModal) {
+      throw new Error(`closeModal cannot be ${closeModal}`);
+    }
+
+    // Assign
+    quoteDetailsUpdater = updateQuoteDetails;
+    formUi = formView;
+    tableRowUpdater = updateTableRow;
+    modalCloser = closeModal;
+
+    // Mutate internal flag
+    isInitialized = true;
+
+    // Log
+    console.log(
+      `formController init method is now initialized with dependencies!`,
+    );
+  }
+
+  function checkIsInitialized() {
+    if (!isInitialized) {
+      throw new Error(
+        `formController <init> is not yet invoked with valid dependencies! Call init() first!`,
+      );
+    }
+  }
+
   // The binding of handlers are also created as the form is built
   function buildForm({ action, initialData } = {}) {
+    // perform the init invocation check
+    checkIsInitialized();
+
     if (action === "edit") {
       // returns a form with bound handlers
-      return formView.buildForm({
+      return formUi.buildForm({
         mode: action,
         initialData,
         callbacks: {
@@ -16,7 +69,7 @@ function createFormController({ formView, tableRowUpdater, modalCloser }) {
         },
       });
     } else if (action === "add") {
-      return formView.buildForm({
+      return formUi.buildForm({
         mode: action,
         initialData,
         callbacks: {
@@ -34,6 +87,9 @@ function createFormController({ formView, tableRowUpdater, modalCloser }) {
 
   // Called by form view when edit form is submitted
   function handleQuoteEdit({ initialQuoteData, formQuoteValues }) {
+    // perform the init invocation check
+    checkIsInitialized();
+
     const formQuoteKey = Object.keys(formQuoteValues);
 
     const hasChanges = formQuoteKey.some((key) => {
@@ -54,25 +110,28 @@ function createFormController({ formView, tableRowUpdater, modalCloser }) {
       source: formQuoteValues.source,
     };
 
-    const isAdded = quoteRecord.updateQuoteDetails(validQuoteFormat);
+    const isAdded = quoteDetailsUpdater?.(validQuoteFormat);
 
     if (!isAdded) {
       throw new Error("Something went wrong while updating quote.");
     }
 
+    console.log("Successfully updated!");
+
+    // Update the table row
     tableRowUpdater?.(validQuoteFormat.id);
+
+    // Close the modal
     modalCloser?.();
   }
 
   return {
+    init,
     buildForm,
   };
 }
 
-const formController = createFormController({
-  formView,
-  modalCloser: modalController.close,
-  // tableRowUpdater: tableController.updateTableRow,
-});
+// NOW only exporting one instance with no params required
+const formController = createFormController();
 
 export default formController;
