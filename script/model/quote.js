@@ -24,7 +24,7 @@ export default function createQuote({
   }
 
   function setText(newText) {
-    if (isNonEmptyString(newText)) {
+    if (!isNonEmptyString(newText)) {
       throw new Error(`newText must be a non-empty string`);
     }
 
@@ -32,7 +32,7 @@ export default function createQuote({
   }
 
   function setAuthor(newAuthor) {
-    if (isNonEmptyString(newAuthor)) {
+    if (!isNonEmptyString(newAuthor)) {
       throw new Error(`newAuthor must be a non-empty string`);
     }
 
@@ -40,7 +40,7 @@ export default function createQuote({
   }
 
   function setSource(newSource) {
-    if (isNonEmptyString(newSource)) {
+    if (!isNonEmptyString(newSource)) {
       throw new Error(`newSource must be a non-empty string`);
     }
 

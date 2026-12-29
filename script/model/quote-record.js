@@ -1,11 +1,34 @@
-import checker from "../utilities/checker.js";
-import createQuote from "./quote.js";
-import localStorageAdapater from "../database/local-storage-adapter.js";
+function createquoteRecord() {
+  // Creates a quote object
+  let quoteFactory = null;
 
-function createquoteRecord({ mainDb, backupDb } = {}) {
+  // Database adapters
+  let mainDb = null;
+  let backupDb = null; // TODO - Google Sheet
+
+  // Internal state representing all quotes from the database <local storage>
   let currentQuoteRecord = [];
+  // Type checker
+  let isNonEmptyObject = null;
+
+  function injectDependencies(dependencies) {
+    // TODO - Will need to check if proper dependency object is passed
+    // TODO - for backupDb - Google Sheet
+
+    quoteFactory = dependencies?.createQuote;
+    mainDb = dependencies?.localStorageAdapater;
+    isNonEmptyObject = dependencies?.isNonEmptyObject;
+
+    console.log(`The following dependencies have been injected: ${callbacks}`);
+  }
 
   function getAllQuotes() {
+    if (!mainDb) {
+      throw new Error(
+        `Could not retrieve all quotes! mainDb cannot be ${mainDb} check injectDependencies method!`,
+      );
+    }
+
     currentQuoteRecord = mainDb.getItem();
 
     return structuredClone(currentQuoteRecord);
@@ -42,13 +65,26 @@ function createquoteRecord({ mainDb, backupDb } = {}) {
   }
 
   function addNewQuote(newQuote) {
-    if (!checker.isNonEmptyObject(newQuote)) {
+    if (!isNonEmptyObject) {
+      throw new Error(
+        `Could not use isNonEmptyObject because it is ${isNonEmptyObject}. Check injectDependencies method!`,
+      );
+    }
+
+    if (!isNonEmptyObject(newQuote)) {
       throw new Error(
         `newQuote entry must be a non-empty object. Received: ${newQuote}`,
       );
     }
 
-    const hydratedQuote = createQuote(newQuote);
+    if (!quoteFactory) {
+      throw new Error(
+        `Could not add new quote! quoteFactory has no dependency injected. Cannot be ${quoteFactory}. Check injectDependencies method!`,
+      );
+    }
+
+    // Builds a quote object with methods
+    const hydratedQuote = quoteFactory(newQuote);
 
     currentQuoteRecord.push(hydratedQuote.getState());
 
@@ -120,9 +156,11 @@ function createquoteRecord({ mainDb, backupDb } = {}) {
   }
 
   function deleteAllQuotes() {
+    // TODO - destructive - need to defend
     return mainDb.removeItem();
   }
 
+  // HELPER
   function hydrateQuoteFoundInRecord(id) {
     const index = currentQuoteRecord.findIndex((quote) => quote.id === id);
 
@@ -130,12 +168,19 @@ function createquoteRecord({ mainDb, backupDb } = {}) {
       throw new Error(`Quote ID: ${id} not found in record`);
     }
 
-    const hydratedQuote = createQuote(currentQuoteRecord[index]);
+    if (!quoteFactory) {
+      throw new Error(
+        `Could not hydrate the found record! quoteFactory has no dependency injected. Cannot be ${quoteFactory}. Check injectDependencies method!`,
+      );
+    }
+
+    const hydratedQuote = quoteFactory(currentQuoteRecord[index]);
 
     return { index, hydratedQuote };
   }
 
   return {
+    injectDependencies,
     getAllQuotes,
     getActiveQuotes,
     getTrashedQuotes,

@@ -8,6 +8,8 @@ tableController.renderTable({
 });
 
 // On load
+// Call the quote.js factory
+import createQuote from "./script/model/quote.js";
 // Call the database adapters
 import localStorageAdapter from "./script/database/local-storage-adapter.js";
 
