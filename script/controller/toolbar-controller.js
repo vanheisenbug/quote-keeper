@@ -3,8 +3,6 @@ import formController from "./form-controller.js";
 import modalController from "./modal-controller.js";
 import tableController from "./table-controller.js";
 
-console.log("toolbar");
-
 function createToolbarController({
   toolbarView,
   tableRenderer,

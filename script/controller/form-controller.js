@@ -3,8 +3,6 @@ import formView from "../view/form-view.js";
 import modalController from "./modal-controller.js";
 import tableController from "./table-controller.js";
 
-console.log("formc");
-
 function createFormController({ formView, tableRowUpdater, modalCloser }) {
   // The binding of handlers are also created as the form is built
   function buildForm({ action, initialData } = {}) {
