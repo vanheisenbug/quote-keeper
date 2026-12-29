@@ -15,7 +15,7 @@ function createquoteRecord() {
   // Type checker
   let isNonEmptyObject = null;
 
-  function checkIfInitIsCalledOnceWithValidDependencies() {
+  function checkIsInitialized() {
     if (!isInitialized) {
       throw new Error(
         `Module <init> is not yet invoked with valid dependencies! Call init(dependencies) first!`,
@@ -27,7 +27,11 @@ function createquoteRecord() {
     // To make it idempotent
     // returns undefined on subsequent calls
     // I'll probably TODO this for refinement ahahah
-    if (isInitialized) return;
+    if (isInitialized) {
+      throw new Error(
+        `init method is already invoked somewhere! Find it Michael Van! Haha`,
+      );
+    }
 
     if (!dependencies) {
       throw new Error(
@@ -73,7 +77,7 @@ function createquoteRecord() {
   function getAllQuotes() {
     // Performs checking if init method is called
     // before using any dependencies
-    checkIfInitIsCalledOnceWithValidDependencies();
+    checkIsInitialized();
 
     currentQuoteRecord = mainDb.getItem();
 
@@ -83,7 +87,7 @@ function createquoteRecord() {
   function getActiveQuotes() {
     // Performs checking if init method is called
     // before using any dependencies
-    checkIfInitIsCalledOnceWithValidDependencies();
+    checkIsInitialized();
 
     currentQuoteRecord = mainDb.getItem();
 
@@ -97,7 +101,7 @@ function createquoteRecord() {
   function getTrashedQuotes() {
     // Performs checking if init method is called
     // before using any dependencies
-    checkIfInitIsCalledOnceWithValidDependencies();
+    checkIsInitialized();
 
     currentQuoteRecord = mainDb.getItem();
 
@@ -111,7 +115,7 @@ function createquoteRecord() {
   function findQuoteFromRecord(id) {
     // Performs checking if init method is called
     // before using any dependencies
-    checkIfInitIsCalledOnceWithValidDependencies();
+    checkIsInitialized();
 
     currentQuoteRecord = mainDb.getItem();
 
@@ -125,7 +129,7 @@ function createquoteRecord() {
   function addNewQuote(newQuote) {
     // Performs checking if init method is called
     // before using any dependencies
-    checkIfInitIsCalledOnceWithValidDependencies();
+    checkIsInitialized();
 
     if (!isNonEmptyObject(newQuote)) {
       throw new Error(
@@ -144,7 +148,7 @@ function createquoteRecord() {
   function deleteQuoteFromRecord(id) {
     // Performs checking if init method is called
     // before using any dependencies
-    checkIfInitIsCalledOnceWithValidDependencies();
+    checkIsInitialized();
 
     currentQuoteRecord = mainDb.getItem();
 
@@ -164,7 +168,7 @@ function createquoteRecord() {
   function updateQuoteDetails({ id, text, author, source }) {
     // Performs checking if init method is called
     // before using any dependencies
-    checkIfInitIsCalledOnceWithValidDependencies();
+    checkIsInitialized();
 
     currentQuoteRecord = mainDb.getItem();
 
@@ -192,7 +196,7 @@ function createquoteRecord() {
   function updateTrashStatus({ id, newTrashStatus } = {}) {
     // Performs checking if init method is called
     // before using any dependencies
-    checkIfInitIsCalledOnceWithValidDependencies();
+    checkIsInitialized();
 
     const validTrashStatus = ["toTrash", "toUnTrash"];
 
@@ -220,7 +224,7 @@ function createquoteRecord() {
   function deleteAllQuotes() {
     // Performs checking if init method is called
     // before using any dependencies
-    checkIfInitIsCalledOnceWithValidDependencies();
+    checkIsInitialized();
 
     // TODO - destructive - need to defend
     return mainDb.removeItem();
@@ -230,7 +234,7 @@ function createquoteRecord() {
   function hydrateQuoteFoundInRecord(id) {
     // Performs checking if init method is called
     // before using any dependencies
-    checkIfInitIsCalledOnceWithValidDependencies();
+    checkIsInitialized();
 
     const index = currentQuoteRecord.findIndex((quote) => quote.id === id);
 
