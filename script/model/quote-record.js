@@ -13,17 +13,17 @@ function createquoteRecord() {
   // Internal state representing all quotes from the database <local storage>
   let currentQuoteRecord = [];
   // Type checker
-  let isNonEmptyObject = null;
+  let nonEmptyObject = null;
 
   function checkIsInitialized() {
     if (!isInitialized) {
       throw new Error(
-        `Module <init> is not yet invoked with valid dependencies! Call init(dependencies) first!`,
+        `Module <init> is not yet invoked with valid dependencies! Call init() first!`,
       );
     }
   }
 
-  function init(dependencies) {
+  function init({ createQuote, localStorageAdapater, isNonEmptyObject } = {}) {
     // To make it idempotent
     // returns undefined on subsequent calls
     // I'll probably TODO this for refinement ahahah
@@ -33,20 +33,14 @@ function createquoteRecord() {
       );
     }
 
-    if (!dependencies) {
-      throw new Error(
-        `No dependencies injected! dependencies cannot be ${dependencies}`,
-      );
-    }
-
     // TODO - Will need to check if proper dependency object is passed
     // The check above is not enough
     // It should check if it's a valid object
     // TODO - for backupDb - Google Sheet
 
-    quoteFactory = dependencies?.createQuote;
-    mainDb = dependencies?.localStorageAdapater;
-    isNonEmptyObject = dependencies?.isNonEmptyObject;
+    quoteFactory = createQuote;
+    mainDb = localStorageAdapater;
+    nonEmptyObject = isNonEmptyObject; // Can't find a better name for now
 
     if (!quoteFactory) {
       throw new Error(
@@ -60,18 +54,16 @@ function createquoteRecord() {
       );
     }
 
-    if (!isNonEmptyObject) {
+    if (!nonEmptyObject) {
       throw new Error(
-        `isNonEmptyObject should point to a valid helper method! Cannot be ${isNonEmptyObject}!`,
+        `nonEmptyObject should point to a valid helper method! Cannot be ${nonEmptyObject}!`,
       );
     }
 
     // If all dependencies above are valid, set the initialize flag to true
     isInitialized = true;
 
-    console.log(
-      `The following dependencies have been injected: ${dependencies}`,
-    );
+    console.log(`init method is now initialized with dependencies!`);
   }
 
   function getAllQuotes() {
@@ -131,7 +123,7 @@ function createquoteRecord() {
     // before using any dependencies
     checkIsInitialized();
 
-    if (!isNonEmptyObject(newQuote)) {
+    if (!nonEmptyObject(newQuote)) {
       throw new Error(
         `newQuote entry must be a non-empty object. Received: ${newQuote}`,
       );
