@@ -24,7 +24,20 @@ function createquoteRecord() {
   }
 
   function init(dependencies) {
+    // To make it idempotent
+    // returns undefined on subsequent calls
+    // I'll probably TODO this for refinement ahahah
+    if (isInitialized) return;
+
+    if (!dependencies) {
+      throw new Error(
+        `No dependencies injected! dependencies cannot be ${dependencies}`,
+      );
+    }
+
     // TODO - Will need to check if proper dependency object is passed
+    // The check above is not enough
+    // It should check if it's a valid object
     // TODO - for backupDb - Google Sheet
 
     quoteFactory = dependencies?.createQuote;
@@ -244,15 +257,8 @@ function createquoteRecord() {
   };
 }
 
-const LOCAL_STORAGE_KEY = "QUOTE-KEEPER";
+// EXPOSING JUST ONE INSTANCE
 
-localStorageAdapater.init(LOCAL_STORAGE_KEY);
-
-const db = {
-  mainDb: localStorageAdapater,
-  backupDb: [], // TODO - for Google Sheet
-};
-
-const quoteRecord = createquoteRecord(db);
+const quoteRecord = createquoteRecord();
 
 export default quoteRecord;
