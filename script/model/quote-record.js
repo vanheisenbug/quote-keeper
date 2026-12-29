@@ -1,4 +1,8 @@
 function createquoteRecord() {
+  // Flag use to check if init method is called at least once
+  // And if it has all dependencies injected
+  let isInitialized = false;
+
   // Creates a quote object
   let quoteFactory = null;
 
@@ -11,7 +15,15 @@ function createquoteRecord() {
   // Type checker
   let isNonEmptyObject = null;
 
-  function injectDependencies(dependencies) {
+  function checkIfInitIsCalledOnceWithValidDependencies() {
+    if (!isInitialized) {
+      throw new Error(
+        `Module <init> is not yet invoked with valid dependencies! Call init(dependencies) first!`,
+      );
+    }
+  }
+
+  function init(dependencies) {
     // TODO - Will need to check if proper dependency object is passed
     // TODO - for backupDb - Google Sheet
 
@@ -19,15 +31,36 @@ function createquoteRecord() {
     mainDb = dependencies?.localStorageAdapater;
     isNonEmptyObject = dependencies?.isNonEmptyObject;
 
-    console.log(`The following dependencies have been injected: ${callbacks}`);
+    if (!quoteFactory) {
+      throw new Error(
+        `quoteFactory should point to a valid quote factory! Cannot be ${quoteFactory}!`,
+      );
+    }
+
+    if (!mainDb) {
+      throw new Error(
+        `mainDb should point to a valid database adapter! Cannot be ${mainDb}!`,
+      );
+    }
+
+    if (!isNonEmptyObject) {
+      throw new Error(
+        `isNonEmptyObject should point to a valid helper method! Cannot be ${isNonEmptyObject}!`,
+      );
+    }
+
+    // If all dependencies above are valid, set the initialize flag to true
+    isInitialized = true;
+
+    console.log(
+      `The following dependencies have been injected: ${dependencies}`,
+    );
   }
 
   function getAllQuotes() {
-    if (!mainDb) {
-      throw new Error(
-        `Could not retrieve all quotes! mainDb cannot be ${mainDb} check injectDependencies method!`,
-      );
-    }
+    // Performs checking if init method is called
+    // before using any dependencies
+    checkIfInitIsCalledOnceWithValidDependencies();
 
     currentQuoteRecord = mainDb.getItem();
 
@@ -35,6 +68,10 @@ function createquoteRecord() {
   }
 
   function getActiveQuotes() {
+    // Performs checking if init method is called
+    // before using any dependencies
+    checkIfInitIsCalledOnceWithValidDependencies();
+
     currentQuoteRecord = mainDb.getItem();
 
     const activeQuotes = currentQuoteRecord.filter(
@@ -45,6 +82,10 @@ function createquoteRecord() {
   }
 
   function getTrashedQuotes() {
+    // Performs checking if init method is called
+    // before using any dependencies
+    checkIfInitIsCalledOnceWithValidDependencies();
+
     currentQuoteRecord = mainDb.getItem();
 
     const trashedQuotes = currentQuoteRecord.filter(
@@ -55,6 +96,10 @@ function createquoteRecord() {
   }
 
   function findQuoteFromRecord(id) {
+    // Performs checking if init method is called
+    // before using any dependencies
+    checkIfInitIsCalledOnceWithValidDependencies();
+
     currentQuoteRecord = mainDb.getItem();
 
     const quoteInRecord = currentQuoteRecord.find((quote) => quote.id === id);
@@ -65,21 +110,13 @@ function createquoteRecord() {
   }
 
   function addNewQuote(newQuote) {
-    if (!isNonEmptyObject) {
-      throw new Error(
-        `Could not use isNonEmptyObject because it is ${isNonEmptyObject}. Check injectDependencies method!`,
-      );
-    }
+    // Performs checking if init method is called
+    // before using any dependencies
+    checkIfInitIsCalledOnceWithValidDependencies();
 
     if (!isNonEmptyObject(newQuote)) {
       throw new Error(
         `newQuote entry must be a non-empty object. Received: ${newQuote}`,
-      );
-    }
-
-    if (!quoteFactory) {
-      throw new Error(
-        `Could not add new quote! quoteFactory has no dependency injected. Cannot be ${quoteFactory}. Check injectDependencies method!`,
       );
     }
 
@@ -92,6 +129,10 @@ function createquoteRecord() {
   }
 
   function deleteQuoteFromRecord(id) {
+    // Performs checking if init method is called
+    // before using any dependencies
+    checkIfInitIsCalledOnceWithValidDependencies();
+
     currentQuoteRecord = mainDb.getItem();
 
     const { index, hydratedQuote } = hydrateQuoteFoundInRecord(id);
@@ -108,6 +149,10 @@ function createquoteRecord() {
   }
 
   function updateQuoteDetails({ id, text, author, source }) {
+    // Performs checking if init method is called
+    // before using any dependencies
+    checkIfInitIsCalledOnceWithValidDependencies();
+
     currentQuoteRecord = mainDb.getItem();
 
     const { index, hydratedQuote } = hydrateQuoteFoundInRecord(id);
@@ -132,6 +177,10 @@ function createquoteRecord() {
   }
 
   function updateTrashStatus({ id, newTrashStatus } = {}) {
+    // Performs checking if init method is called
+    // before using any dependencies
+    checkIfInitIsCalledOnceWithValidDependencies();
+
     const validTrashStatus = ["toTrash", "toUnTrash"];
 
     if (!validTrashStatus.includes(newTrashStatus)) {
@@ -156,22 +205,24 @@ function createquoteRecord() {
   }
 
   function deleteAllQuotes() {
+    // Performs checking if init method is called
+    // before using any dependencies
+    checkIfInitIsCalledOnceWithValidDependencies();
+
     // TODO - destructive - need to defend
     return mainDb.removeItem();
   }
 
   // HELPER
   function hydrateQuoteFoundInRecord(id) {
+    // Performs checking if init method is called
+    // before using any dependencies
+    checkIfInitIsCalledOnceWithValidDependencies();
+
     const index = currentQuoteRecord.findIndex((quote) => quote.id === id);
 
     if (index === -1) {
       throw new Error(`Quote ID: ${id} not found in record`);
-    }
-
-    if (!quoteFactory) {
-      throw new Error(
-        `Could not hydrate the found record! quoteFactory has no dependency injected. Cannot be ${quoteFactory}. Check injectDependencies method!`,
-      );
     }
 
     const hydratedQuote = quoteFactory(currentQuoteRecord[index]);
@@ -180,7 +231,7 @@ function createquoteRecord() {
   }
 
   return {
-    injectDependencies,
+    init,
     getAllQuotes,
     getActiveQuotes,
     getTrashedQuotes,
