@@ -1,25 +1,23 @@
-import tableController from "./script/controller/table-controller.js";
-import toolbarController from "./script/controller/toolbar-controller.js";
+// Utility Imports
+import checker from "./script/utilities/checker.js";
 
-// asfafafasasfaf
-
-// On load
-
-// Call the quote.js factory
-import createQuote from "./script/model/quote.js";
-
-// Call the database adapters
+// DB Adapter Imports
 import localStorageAdapter from "./script/database/local-storage-adapter.js";
 
-// Call the utility modules - Helpers
-import checker from "./script/utilities/checker.js";
-import nodeBuilder from "./script/utilities/node-builder.js";
-import formatter from "./script/utilities/formatter.js";
-
-// Call the quote API (the quote-record.js)
-// This represents the model that contains all quote records
-// and the one talking to the database adapter to handle crud
+// Model Imports
+import createQuote from "./script/model/quote.js";
 import quoteRecord from "./script/model/quote-record.js";
+
+// View Imports
+import toolbarView from "./script/view/toolbar-view.js";
+
+// Controller Imports
+import toolbarController from "./script/controller/toolbar-controller.js";
+import tableController from "./script/controller/table-controller.js";
+import modalController from "./script/controller/modal-controller.js";
+import formController from "./script/controller/form-controller.js";
+
+/**  -------------- END OF IMPORT STATEMENTS -------------- */
 
 // Create the storage key to be used by the local storage adapter
 const LOCAL_STORAGE_KEY = "QUOTE-KEEPER";
@@ -43,6 +41,16 @@ quoteRecord.init({
 // and also depends on quote record
 // ------------TODO
 
+// Before I can render the toolbar,
+// I need to init it's dependencies first
+toolbarController.init({
+  toolbarView,
+  renderTable: tableController.renderTable,
+  openModal: modalController.open,
+  renderForm: formController.buildForm,
+});
+
+// Now that toolbar controller is initialized
 // render the toolbar since it's the next UI generated via JS
 toolbarController.renderToolbar();
 

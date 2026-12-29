@@ -67,7 +67,9 @@ function createquoteRecord() {
     // If all dependencies above are valid, set the initialize flag to true
     isInitialized = true;
 
-    console.log(`init method is now initialized with dependencies!`);
+    console.log(
+      `quoteRecord init method is now initialized with dependencies!`,
+    );
   }
 
   function getAllQuotes() {

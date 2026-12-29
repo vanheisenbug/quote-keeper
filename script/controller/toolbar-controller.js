@@ -1,38 +1,90 @@
-import toolbarView from "../view/toolbar-view.js";
-import formController from "./form-controller.js";
-import modalController from "./modal-controller.js";
-import tableController from "./table-controller.js";
+function createToolbarController() {
+  let isInitialized = false;
 
-function createToolbarController({
-  toolbarView,
-  tableRenderer,
-  modalOpener,
-  buildForm,
-}) {
+  let toolbarUi = null;
+  let tableRenderer = null;
+  let modalOpener = null;
+  let formRenderer = null;
+
+  function init({ toolbarView, renderTable, openModal, renderForm }) {
+    // Idempotent check
+    if (isInitialized) {
+      throw new Error(
+        `init method is already invoked somewhere! Find it Michael Van! Haha`,
+      );
+    }
+
+    // Check if args are not null or undefined
+    if (!toolbarView) {
+      throw new Error(`toolbarView cannot be ${toolbarView}`);
+    }
+
+    if (!renderTable) {
+      throw new Error(`renderTable cannot be ${renderTable}`);
+    }
+
+    if (!openModal) {
+      throw new Error(`openModal cannot be ${openModal}`);
+    }
+
+    if (!renderForm) {
+      throw new Error(`renderForm cannot be ${renderForm}`);
+    }
+
+    // Assign internal states with init arguments
+    toolbarUi = toolbarView;
+    tableRenderer = renderTable;
+    modalOpener = openModal;
+    formRenderer = renderForm;
+
+    isInitialized = true;
+
+    console.log(
+      `toolbarController init method is now initialized with dependencies!`,
+    );
+  }
+
+  function checkIsInitialized() {
+    if (!isInitialized) {
+      throw new Error(
+        `Module <init> is not yet invoked with valid dependencies! Call init() first!`,
+      );
+    }
+  }
+
   function renderToolbar() {
+    // perform the check for init method
+    checkIsInitialized();
+
     // Binds the listners
-    toolbarView.bindHandlers({
+    toolbarUi.bindHandlers({
       onAddQuote: handleAddQuotes,
       onShowTrashedQuotes: handleShowTrashedQuotes,
       onDeleteAllQuotes: handleDeleteAllQuotes,
     });
 
     // render the toolbar
-    toolbarView.renderToolbar();
+    toolbarUi.renderToolbar();
   }
 
   function handleAddQuotes() {
+    // perform the check for init method
+    checkIsInitialized();
+
     // TODO - if it's add action, I am only passing empty {} which feels off to me
     const formData = {
       action: "add",
       initialData: {}, // Empty for adding - TODO
     };
 
-    // Call the moda open method, inject the buildForm controller method using the formData
-    modalOpener?.(buildForm?.(formData));
+    // formRenderer here is a pointer to form controller's buildForm wrapper method
+    modalOpener?.(formRenderer?.(formData));
   }
 
   function handleShowTrashedQuotes() {
+    // perform the check for init method
+    checkIsInitialized();
+
     tableRenderer?.({ tableRenderMode: "trashed" });
   }
 
@@ -41,15 +93,12 @@ function createToolbarController({
   }
 
   return {
+    init,
     renderToolbar,
   };
 }
 
-const toolbarController = createToolbarController({
-  toolbarView,
-  tableRenderer: tableController.renderTable,
-  modalOpener: modalController.open,
-  buildForm: formController.buildForm,
-});
+// NOW exposing only one instance without arguments needed
+const toolbarController = createToolbarController();
 
 export default toolbarController;
