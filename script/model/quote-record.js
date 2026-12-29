@@ -23,7 +23,11 @@ function createquoteRecord() {
     }
   }
 
-  function init({ createQuote, localStorageAdapater, isNonEmptyObject } = {}) {
+  function init({
+    createQuote,
+    localStorageAdapter,
+    isNonEmptyObjectChecker,
+  } = {}) {
     // To make it idempotent
     // returns undefined on subsequent calls
     // I'll probably TODO this for refinement ahahah
@@ -39,8 +43,8 @@ function createquoteRecord() {
     // TODO - for backupDb - Google Sheet
 
     quoteFactory = createQuote;
-    mainDb = localStorageAdapater;
-    nonEmptyObject = isNonEmptyObject; // Can't find a better name for now
+    mainDb = localStorageAdapter;
+    nonEmptyObject = isNonEmptyObjectChecker; // Can't find a better name for now
 
     if (!quoteFactory) {
       throw new Error(

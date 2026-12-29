@@ -1,11 +1,7 @@
 import tableController from "./script/controller/table-controller.js";
 import toolbarController from "./script/controller/toolbar-controller.js";
 
-toolbarController.renderToolbar();
-
-tableController.renderTable({
-  tableRenderMode: "active",
-});
+// asfafafasasfaf
 
 // On load
 
@@ -32,12 +28,28 @@ const LOCAL_STORAGE_KEY = "QUOTE-KEEPER";
 localStorageAdapter.init(LOCAL_STORAGE_KEY);
 
 // Initialize the quote record and inject its dependencies
+quoteRecord.init({
+  createQuote,
+  localStorageAdapter,
+  isNonEmptyObjectChecker: checker.isNonEmptyObject,
+});
 
-// init the database API
-// init random quote controller
-// init random quote UI
-// init toolbar UI
-// init the form controller and UI
-// init pagination UI
-// init table
-// init modal
+// Since quote record is now initialized
+// UI that depends on it can render
+// ------------TODO
+
+// Render the random-quote UI first
+// since it's the first UI generated via JS
+// and also depends on quote record
+// ------------TODO
+
+// render the toolbar since it's the next UI generated via JS
+toolbarController.renderToolbar();
+
+// render the pagination since it's generated below toolbar via JS
+// ------------TODO
+
+// Render the table to show quote records
+tableController.renderTable({
+  tableRenderMode: "active",
+});
