@@ -128,11 +128,15 @@ function createTableController() {
     console.log("delete");
   }
 
-  function updateTableRow(rowId) {
+  function updateTableRow(newRowData = {}) {
     // Perform checking if init is invoked first
     checkIsInitialized();
 
-    tableUi.updateTableRow(rowId);
+    // id is for checking which row
+    // the rest is for those that are expected to possibly change
+    const { id, text, author, source } = newRowData;
+
+    tableUi.updateTableRow({ id, text, author, source });
   }
 
   return {

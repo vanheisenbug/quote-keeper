@@ -103,23 +103,25 @@ function createFormController() {
     }
 
     // TODO - not so elegant
-    const validQuoteFormat = {
+    const newQuoteValue = {
       id: initialQuoteData.id,
       text: formQuoteValues.text,
       author: formQuoteValues.author,
       source: formQuoteValues.source,
     };
 
-    const isAdded = quoteDetailsUpdater?.(validQuoteFormat);
+    const isUpdated = quoteDetailsUpdater?.(newQuoteValue);
 
-    if (!isAdded) {
+    if (!isUpdated) {
       throw new Error("Something went wrong while updating quote.");
     }
 
     console.log("Successfully updated!");
 
-    // Update the table row
-    tableRowUpdater?.(validQuoteFormat.id);
+    // Call the table controller's update table row wrapper
+    // to update the changes in the matching table row
+    // Currently using this approach - will refactor TODO
+    tableRowUpdater?.(newQuoteValue);
 
     // Close the modal
     modalCloser?.();

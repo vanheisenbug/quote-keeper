@@ -330,9 +330,18 @@ function createTableView(tableSelector) {
     return fragment;
   }
 
-  function updateTableRow(rowId) {
-    const tableRow = quoteTable.querySelector(`[id="${rowId}"]`);
-    // TODO ---->>> Will update the table row UI
+  function updateTableRow({ id, text, author, source } = {}) {
+    const tableRow = quoteTable.querySelector(`[id="${id}"]`);
+
+    // I don't want to rewrite other functions for now
+    // So I'll rely with HTMLCollection and destructuring for now
+    const [, textDisplay, authorDisplay, sourceDisplay] = tableRow.children;
+    // Damn, I also have to rely on this weird comma (,) to skip
+    // Will Refactor this when I am ready
+
+    textDisplay.textContent = text;
+    authorDisplay.textContent = author;
+    sourceDisplay.textContent = source;
   }
 
   return {
