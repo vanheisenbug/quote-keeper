@@ -1,65 +1,106 @@
-import tableView from "../view/table-view.js";
-import modalController from "./modal-controller.js";
-import quoteRecord from "../model/quote-record.js";
-import formController from "../controller/form-controller.js";
+function createTableController() {
+  let isInitialized = false;
 
-// The error happens here...
-// Dev tool doesn't log tablec
-// Which means when form-controller.js module is loaded
-// It tries to use tableRowUpdater at line 77 of form-controller.js
-// It calls tableController from the import and reads table controller
-// but table controller also imports form-controller.js
-// via buildForm in line 95
-// it calls form-controller but it is stuck with waiting for table-controller so the line 80 export
-// in the form-controller isn't reached yet
-// hence, it creates a loop
-// and someone, JS is firing a reference error since both modules could not somehow
-// communicate
-// mannnnnnnnnnnnnnnnnn
+  // Represents all quote record
+  // Naming it like this because I don't want to reuse the same variable name quoteRecord
+  let quotes = null;
+  let tableUi = null;
+  let modalOpener = null;
+  let formRenderer = null;
 
-function createTableController({
-  tableView,
-  quoteRecordModel,
-  modalOpener,
-  buildForm,
-} = {}) {
+  function init({ quoteRecord, tableView, openModal, renderForm }) {
+    // Idempotent
+    if (isInitialized) {
+      throw new Error(
+        `Table Controller init method is already invoked somewhere! Find it Michael Van! Haha`,
+      );
+    }
+
+    // Check the dependencies
+    if (!quoteRecord) {
+      throw new Error(`quoteRecord cannot be ${quoteRecord}`);
+    }
+
+    if (!tableView) {
+      throw new Error(`tableView cannot be ${tableView}`);
+    }
+
+    if (!openModal) {
+      throw new Error(`openModal cannot be ${openModal}`);
+    }
+
+    if (!renderForm) {
+      throw new Error(`renderForm cannot be ${renderForm}`);
+    }
+
+    // Assign the internal states with their respective dependencies
+    quotes = quoteRecord;
+    tableUi = tableView;
+    modalOpener = openModal;
+    formRenderer = renderForm;
+
+    // Mutate the internal flag isInitialized
+    isInitialized = true;
+
+    // Log on Success
+    console.log("Table Controller is now initialized with dependencies!");
+  }
+
+  function checkIsInitialized() {
+    if (!isInitialized) {
+      throw new Error(
+        `Table Controller <init> is not yet invoked with valid dependencies! Call init() first`,
+      );
+    }
+  }
+
   function renderTable({ tableRenderMode }) {
+    // Perform checking if init is invoked first
+    checkIsInitialized();
+
     if (tableRenderMode === "active") {
       // Binds only the necessary handlers for active quotes
-      tableView.bindHandlers({
+      tableUi.bindHandlers({
         onEdit: handleEdit,
         onTrash: handleTrash,
       });
 
-      tableView.renderTable({
+      tableUi.renderTable({
         mode: tableRenderMode,
-        dataToRender: quoteRecordModel.getActiveQuotes(),
+        dataToRender: quotes.getActiveQuotes(),
       });
     } else if (tableRenderMode === "trashed") {
       // Binds only the handlers for trashed quotes
-      tableView.bindHandlers({
+      tableUi.bindHandlers({
         onRestore: handleRestore,
         onPermanentDelete: handlePermanentDelete,
       });
 
-      tableView.renderTable({
+      tableUi.renderTable({
         mode: tableRenderMode,
-        dataToRender: quoteRecordModel.getTrashedQuotes(),
+        dataToRender: quotes.getTrashedQuotes(),
       });
     }
   }
 
   // TODO - probably doesn't need this since table is always there
   // Will probably change this to unRenderTable
+  // Still leaving it here for now!!!!
   function onUnload() {
+    // Perform checking if init is invoked first
+    checkIsInitialized();
+
     // Do any DOM clearing if needed
     // Removes the listeners
-    tableView.unbindHandlers();
+    tableUi.unbindHandlers();
   }
 
   function handleEdit(id) {
+    // Perform checking if init is invoked first
+    checkIsInitialized();
+
     // check database if id exist
-    const quoteInRecord = quoteRecord.findQuoteFromRecord(id);
+    const quoteInRecord = quotes.findQuoteFromRecord(id);
 
     if (!quoteInRecord) {
       throw new Error(`This quote does not exist on record!`);
@@ -72,7 +113,7 @@ function createTableController({
       initialData: quoteInRecord, // the real data from record, not from form
     };
 
-    modalOpener?.(buildForm?.(formData));
+    modalOpener?.(formRenderer?.(formData));
   }
 
   function handleTrash(id) {
@@ -88,17 +129,20 @@ function createTableController({
   }
 
   function updateTableRow(rowId) {
-    tableView.updateTableRow(rowId);
+    // Perform checking if init is invoked first
+    checkIsInitialized();
+
+    tableUi.updateTableRow(rowId);
   }
 
-  return { renderTable, updateTableRow };
+  return {
+    init,
+    renderTable,
+    updateTableRow,
+  };
 }
 
-const tableController = createTableController({
-  tableView,
-  quoteRecordModel: quoteRecord,
-  modalOpener: modalController.open,
-  buildForm: formController.buildForm,
-});
+// NOW only exporting one instance without requiring args
+const tableController = createTableController();
 
 export default tableController;

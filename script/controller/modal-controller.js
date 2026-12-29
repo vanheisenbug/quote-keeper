@@ -20,7 +20,7 @@ function createModalController() {
     // mutate internal flag
     isInitialized = true;
 
-    console.log("Modal init method is now initialized!");
+    console.log("modalController init method is now initialized!");
   }
 
   // TODO - I will check table controller and form controller to improve this
@@ -43,7 +43,7 @@ function createModalController() {
   function checkIsInitialized() {
     if (!isInitialized) {
       throw new Error(
-        `Module <init> is not yet invoked with valid dependencies! Call init() first!`,
+        `modalController <init> is not yet invoked with valid dependencies! Call init() first!`,
       );
     }
   }

@@ -47,7 +47,7 @@ function createToolbarController() {
   function checkIsInitialized() {
     if (!isInitialized) {
       throw new Error(
-        `Module <init> is not yet invoked with valid dependencies! Call init() first!`,
+        `toolbarController <init> is not yet invoked with valid dependencies! Call init() first!`,
       );
     }
   }

@@ -12,6 +12,7 @@ import quoteRecord from "./script/model/quote-record.js";
 import toolbarView from "./script/view/toolbar-view.js";
 import modalView from "./script/view/modal-view.js";
 import formView from "./script/view/form-view.js";
+import tableView from "./script/view/table-view.js";
 
 // Controller Imports
 import toolbarController from "./script/controller/toolbar-controller.js";
@@ -34,36 +35,10 @@ quoteRecord.init({
   isNonEmptyObjectChecker: checker.isNonEmptyObject,
 });
 
-// Since quote record is now initialized
-// UI that depends on it can render
-// ------------TODO
-
-// Render the random-quote UI first
-// since it's the first UI generated via JS
-// and also depends on quote record
-// ------------TODO
-
-// Before I can render the toolbar,
-// I need to init it's dependencies first
-toolbarController.init({
-  toolbarView,
-  renderTable: tableController.renderTable,
-  openModal: modalController.open,
-  renderForm: formController.buildForm,
-});
-
-// Now that toolbar controller is initialized
-// render the toolbar since it's the next UI generated via JS
-toolbarController.renderToolbar();
-
-// Since toolbar needs a modal and a form
-// when add new quote btn is clicked
-// I have to initialized modal and form here
-
-// Start with the modal
+// Start the modal controller
 modalController.init({ modalView });
 
-// Next is the form
+// Start the form controller
 formController.init({
   updateQuoteDetails: quoteRecord.updateQuoteDetails,
   formView,
@@ -71,10 +46,32 @@ formController.init({
   closeModal: modalController.close,
 });
 
-// render the pagination since it's generated below toolbar via JS
-// ------------TODO
+// TODO - Start the random quote controller
 
-// Render the table to show quote records
+// Start the toolbar controller
+toolbarController.init({
+  toolbarView,
+  renderTable: tableController.renderTable,
+  openModal: modalController.open,
+  renderForm: formController.buildForm,
+});
+
+// Render the toolbar UI
+toolbarController.renderToolbar();
+
+// Start the pagination controller - TODO
+
+// Render the pagination UI  - TODO
+
+// Start the table controller
+tableController.init({
+  quoteRecord, // passing the actual module instance reference
+  tableView,
+  openModal: modalController.open,
+  renderForm: formController.buildForm,
+});
+
+// Render the table UI with active quotes
 tableController.renderTable({
   tableRenderMode: "active",
 });
