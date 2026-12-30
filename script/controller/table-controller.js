@@ -7,8 +7,15 @@ function createTableController() {
   let tableUi = null;
   let modalOpener = null;
   let formRenderer = null;
+  let confirmRenderer = null;
 
-  function init({ quoteRecord, tableView, openModal, renderForm }) {
+  function init({
+    quoteRecord,
+    tableView,
+    openModal,
+    renderForm,
+    renderConfirm,
+  }) {
     // Idempotent
     if (isInitialized) {
       throw new Error(
@@ -33,11 +40,16 @@ function createTableController() {
       throw new Error(`renderForm cannot be ${renderForm}`);
     }
 
+    if (!renderConfirm) {
+      throw new Error(`renderConfirm cannot be ${renderConfirm}`);
+    }
+
     // Assign the internal states with their respective dependencies
     quotes = quoteRecord;
     tableUi = tableView;
     modalOpener = openModal;
     formRenderer = renderForm;
+    confirmRenderer = renderConfirm;
 
     // Mutate the internal flag isInitialized
     isInitialized = true;
@@ -113,11 +125,28 @@ function createTableController() {
       initialData: quoteInRecord, // the real data from record, not from form
     };
 
+    // I think I made a mistake here
+    // I should have just open the modal with the form
+    // then make the form return entries
+    // then grab that returned entry
+    // and perform the actual editing here
     modalOpener?.(formRenderer?.(formData));
   }
 
   function handleTrash(id) {
-    console.log("trash");
+    // Perform checking if init is invoked first
+    checkIsInitialized();
+
+    // check database if id exist
+    const quoteInRecord = quotes.findQuoteFromRecord(id);
+
+    if (!quoteInRecord) {
+      throw new Error(`This quote does not exist on record!`);
+    }
+
+    const message = `Are you sure you want to move this quote to your trash?`;
+
+    modalOpener?.(confirmRenderer?.({ message }));
   }
 
   function handleRestore(id) {

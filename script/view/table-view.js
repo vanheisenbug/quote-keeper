@@ -80,6 +80,9 @@ function createTableView(tableSelector) {
 
     if (!id) return;
 
+    // Looks like I have to refine this
+    // This considers that eventHandlers always contains controller methods
+    // TODO - need to ensure it checks if it has handlers first
     const tableActionMap = {
       "edit-btn": eventHandlers.onEdit,
       "trash-btn": eventHandlers.onTrash,

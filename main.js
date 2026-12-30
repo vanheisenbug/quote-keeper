@@ -13,12 +13,14 @@ import toolbarView from "./script/view/toolbar-view.js";
 import modalView from "./script/view/modal-view.js";
 import formView from "./script/view/form-view.js";
 import tableView from "./script/view/table-view.js";
+import confirmView from "./script/view/confirm-view.js";
 
 // Controller Imports
 import toolbarController from "./script/controller/toolbar-controller.js";
 import tableController from "./script/controller/table-controller.js";
 import modalController from "./script/controller/modal-controller.js";
 import formController from "./script/controller/form-controller.js";
+import confirmController from "./script/controller/confirm-controller.js";
 
 /**  -------------- END OF IMPORT STATEMENTS -------------- */
 
@@ -48,6 +50,9 @@ formController.init({
   closeModal: modalController.close,
 });
 
+// Start the confirm controller
+confirmController.init({ confirmView });
+
 // TODO - Start the random quote controller
 
 // Start the toolbar controller
@@ -71,6 +76,7 @@ tableController.init({
   tableView,
   openModal: modalController.open,
   renderForm: formController.buildForm,
+  renderConfirm: confirmController.renderConfirm,
 });
 
 // Render the table UI with active quotes

@@ -16,7 +16,7 @@ function createToolbarView(toolbarSelector) {
   function handleToolbarClick(event) {
     const target = event.target;
 
-    const actionBtn = target.closest("[data-action");
+    const actionBtn = target.closest("[data-action]");
 
     if (!actionBtn) return;
 

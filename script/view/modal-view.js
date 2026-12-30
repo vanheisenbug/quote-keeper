@@ -50,6 +50,16 @@ function createModalView(modalSelector) {
   }
 
   function renderContent({ content } = {}) {
+    // TODO - I just discovered this bug
+    // If I miss to make a return statement of a method that is supposed to build a DOM
+    // this here renders undefined
+    // the check is not yet correct since it's not the right one to check if it's instance of Node
+    if (!content) {
+      throw new Error(
+        `Modal content must be a valid DOM element! Received: ${content}`,
+      );
+    }
+
     appModalContentContainer.replaceChildren(content);
   }
 

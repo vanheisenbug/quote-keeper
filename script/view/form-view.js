@@ -83,7 +83,6 @@ function createFormView() {
     return trimmedInputValues;
   }
 
-  // TODOOOOOOOOOOOO - Need to improve rendering of initialData
   function buildForm({ action, initialData, callbacks = {} } = {}) {
     // Perform clean up first so existing form and its listeners are destroyed
     destroyForm();
@@ -198,7 +197,7 @@ function createFormView() {
 
   return {
     buildForm,
-    destroyForm,
+    destroyForm, // Will probably remove this
   };
 }
 

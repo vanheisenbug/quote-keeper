@@ -546,6 +546,42 @@ body:has(.app-modal[open]) {
   background-color: color-mix(in srgb, var(--action) 85%, black);
 }
 
+.confirm-card {
+  background-color: var(--surface);
+  display: flex;
+  flex-direction: column;
+  row-gap: 1rem;
+  align-items: center;
+}
+
+.confirm-card__message {
+  padding: 0.8rem;
+  font-weight: bolder;
+}
+
+.confirm-card__action {
+  display: flex;
+  column-gap: 1rem;
+}
+
+.confirm-card__confirm {
+  padding: 0.75rem 1.25rem;
+  font-weight: 600;
+  color: var(--white-primary);
+  background-color: var(--action);
+  border-radius: 8px;
+  transition: background-color 150ms ease;
+}
+
+.confirm-card__cancel {
+  padding: 0.75rem 1.25rem;
+  font-weight: 600;
+  color: var(--white-primary);
+  background-color: var(--red-primary);
+  border-radius: 8px;
+  transition: background-color 150ms ease;
+}
+
 /* MOBILE: stack the random quote, tidy the toolbar, let the table scroll */
 @media (max-width: 768px) {
   .header {
