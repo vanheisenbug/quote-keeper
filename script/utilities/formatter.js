@@ -1,10 +1,14 @@
+import checker from "./checker.js";
+
 const formatter = {
   toTitleCase,
   toAmericanDate,
 };
 
-// So moving it outside kinda helps because it is just declared once in memory - on module load
-// then reused by each toAmericanDate method calls
+// Now, this guy here does the heavy locale parsing once
+// at startup instead of many (possibly thousands) of times during table rendering
+// I'll also do pagination anyway as part of the app's functionalities
+// But it's great that I am learning this part here too
 const americanDateFormatter = new Intl.DateTimeFormat("en-US", {
   month: "long",
   day: "numeric",
@@ -21,13 +25,22 @@ function toTitleCase(str) {
 
 // Damn looks like I spotted another possible performance issue here
 function toAmericanDate(dateInISOString) {
-  // Looks like this line here is the possible issue
-  // new Date's toLocalDateString runs the formatting engine for en-US on every function call
-  return new Date(dateInISOString).toLocaleDateString("en-US", {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  });
+  if (!checker.isNonEmptyString(dateInISOString)) {
+    throw new Error(
+      `dateInISOString should be a non-empty string! Received: ${dateInISOString}`,
+    );
+  }
+
+  // Now, on every method call, it simply calls the already declared
+  // americanDateFormatter variable, which is an Intl object pointer
+  // And simply reuses that same in memory object and its methods
+  // which is in this case, I am using it's format method
+  // To do the actual human readable string format
+  return americanDateFormatter.format(new Date(dateInISOString));
+
+  // All thanks to AI
+  // I was just simply asking whether I can use ISOString to sort my quotes
+  // I ended up discovering this...!
 }
 
 export default formatter;
