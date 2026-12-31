@@ -1,3 +1,5 @@
+import checker from "../utilities/checker.js";
+
 function createquoteRecord() {
   // Flag use to check if init method is called at least once
   // And if it has all dependencies injected
@@ -12,8 +14,6 @@ function createquoteRecord() {
 
   // Internal state representing all quotes from the database <local storage>
   let currentQuoteRecord = [];
-  // Type checker
-  let nonEmptyObject = null;
 
   function checkIsInitialized() {
     if (!isInitialized) {
@@ -23,11 +23,7 @@ function createquoteRecord() {
     }
   }
 
-  function init({
-    createQuote,
-    localStorageAdapter,
-    isNonEmptyObjectChecker,
-  } = {}) {
+  function init({ createQuote, localStorageAdapter } = {}) {
     // To make it idempotent
     // returns undefined on subsequent calls
     // I'll probably TODO this for refinement ahahah
@@ -44,7 +40,6 @@ function createquoteRecord() {
 
     quoteFactory = createQuote;
     mainDb = localStorageAdapter;
-    nonEmptyObject = isNonEmptyObjectChecker; // Can't find a better name for now
 
     if (!quoteFactory) {
       throw new Error(
@@ -55,12 +50,6 @@ function createquoteRecord() {
     if (!mainDb) {
       throw new Error(
         `mainDb should point to a valid database adapter! Cannot be ${mainDb}!`,
-      );
-    }
-
-    if (!nonEmptyObject) {
-      throw new Error(
-        `nonEmptyObject should point to a valid helper method! Cannot be ${nonEmptyObject}!`,
       );
     }
 
@@ -129,7 +118,7 @@ function createquoteRecord() {
     // before using any dependencies
     checkIsInitialized();
 
-    if (!nonEmptyObject(newQuote)) {
+    if (!checker.isNonEmptyObject(newQuote)) {
       throw new Error(
         `newQuote entry must be a non-empty object. Received: ${newQuote}`,
       );
