@@ -1,6 +1,3 @@
-// Utility Imports
-import checker from "./script/utilities/checker.js";
-
 // DB Adapter Imports
 import localStorageAdapter from "./script/database/local-storage-adapter.js";
 
@@ -34,7 +31,6 @@ localStorageAdapter.init(LOCAL_STORAGE_KEY);
 quoteRecord.init({
   createQuote,
   localStorageAdapter,
-  isNonEmptyObjectChecker: checker.isNonEmptyObject,
 });
 
 // Start the modal controller
