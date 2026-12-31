@@ -11,6 +11,8 @@ function toTitleCase(str) {
     .join(" ");
 }
 
+// Damn looks like I spotted another possible performance issue here
+
 function toAmericanDate(dateInISOString) {
   return new Date(dateInISOString).toLocaleDateString("en-US", {
     month: "long",
