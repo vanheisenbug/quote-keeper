@@ -77,8 +77,25 @@ function createToolbarController() {
       initialData: {}, // Empty for adding - TODO
     };
 
-    // formRenderer here is a pointer to form controller's buildForm wrapper method
-    modalOpener?.(formRenderer?.(formData));
+    const addForm = formRenderer?.(formData);
+
+    // Dammmnnn I can't starttttt
+    // I thought grabing the return from the formcontroller's value would be easy
+    // Since form submit is async and my form is built dynamically or injected through the modal
+    // I can't consecutively grab both the form DOM and the result of the submit event
+    // The only logical thing I can think that solves would be to store the form entry values
+    // internally either on view or form controller, expose a method that reads them and that's it
+    // but I feel like polling flags like that is not really good practice
+    // I feel like putting states in view or in controller is also MVC either
+    // MANNNNNNNN
+
+    modalOpener?.(addForm);
+
+    // I'll start here with the refactoring
+    // Since it is the toolbar controller that has the method to add new quotes
+    // It should not let the rendered form continue with what toolbar is supposed to do
+
+    // Grab the information returned by the form controller's renderer
   }
 
   function handleShowTrashedQuotes() {

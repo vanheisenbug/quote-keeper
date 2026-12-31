@@ -31,10 +31,6 @@ function createFormView() {
     if (!validQuoteEntry) return;
 
     if (action === "add") {
-      // I am passing the action here
-      // Because I have to build a new table row once added
-      // And the table row builder formats and build
-      // the table row based on action
       eventHandlers?.onAdd?.({ action, formQuoteValues: validQuoteEntry });
     } else if (action == "edit") {
       eventHandlers?.onEdit?.({

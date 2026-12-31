@@ -101,6 +101,8 @@ function createFormController() {
   }
 
   function handleAddQuote({ action, formQuoteValues }) {
+    // When this method is called, a submission of the form occured
+
     // perform the init invocation check
     checkIsInitialized();
 
