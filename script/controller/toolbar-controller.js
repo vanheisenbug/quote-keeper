@@ -1,12 +1,23 @@
 function createToolbarController() {
   let isInitialized = false;
 
+  let newQuoteAdder = null;
   let toolbarUi = null;
   let tableRenderer = null;
   let modalOpener = null;
+  let modalCloser = null;
   let formRenderer = null;
+  let tableRowAdder = null;
 
-  function init({ toolbarView, renderTable, openModal, renderForm }) {
+  function init({
+    toolbarView,
+    renderTable,
+    openModal,
+    closeModal,
+    renderForm,
+    addNewTableRow,
+    addNewQuote,
+  }) {
     // Idempotent check
     if (isInitialized) {
       throw new Error(
@@ -15,25 +26,42 @@ function createToolbarController() {
     }
 
     if (!toolbarView) {
-      throw new Error(`toolbarView cannot be ${toolbarView}`);
+      throw new Error(`toolbarView cannot be ${toolbarView}. Check main.js`);
     }
 
     if (!renderTable) {
-      throw new Error(`renderTable cannot be ${renderTable}`);
+      throw new Error(`renderTable cannot be ${renderTable}. Check main.js`);
     }
 
     if (!openModal) {
-      throw new Error(`openModal cannot be ${openModal}`);
+      throw new Error(`openModal cannot be ${openModal}. Check main.js`);
+    }
+
+    if (!closeModal) {
+      throw new Error(`closeModal cannot be ${closeModal}. Check main.js`);
     }
 
     if (!renderForm) {
-      throw new Error(`renderForm cannot be ${renderForm}`);
+      throw new Error(`renderForm cannot be ${renderForm}. Check main.js`);
+    }
+
+    if (!addNewTableRow) {
+      throw new Error(
+        `addNewTableRow cannot be ${addNewTableRow}. Check main.js`,
+      );
+    }
+
+    if (!addNewQuote) {
+      throw new Error(`addNewQuote cannot be ${addNewQuote}. Check main.js`);
     }
 
     toolbarUi = toolbarView;
     tableRenderer = renderTable;
     modalOpener = openModal;
+    modalCloser = closeModal;
     formRenderer = renderForm;
+    tableRowAdder = addNewTableRow;
+    newQuoteAdder = addNewQuote;
 
     isInitialized = true;
 
@@ -76,13 +104,28 @@ function createToolbarController() {
       submitCallback: submitNewQuote,
     };
 
-    const addForm = formRenderer?.(formData);
+    const formToAddNewQuote = formRenderer?.(formData);
 
-    modalOpener?.(addForm);
+    modalOpener?.(formToAddNewQuote);
   }
 
   function submitNewQuote(newQuote) {
-    console.log(newQuote);
+    const newQuoteRequest = newQuoteAdder?.(newQuote);
+
+    if (newQuoteRequest?.status !== "success") {
+      throw new Error(
+        `Unable to add new quote! Something went wrong! Received: ${newQuote}`,
+      );
+    }
+
+    console.log("Successfully added new quote!");
+
+    tableRowAdder?.({
+      tableMode: "active",
+      newQuote: newQuoteRequest.payload,
+    });
+
+    modalCloser?.();
   }
 
   function handleShowTrashedQuotes() {

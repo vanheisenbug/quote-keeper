@@ -70,6 +70,8 @@ function createFormController() {
     }
   }
 
+  // The form view buildForm method wrapper
+  // This is the one called by other controllers
   function buildForm({ action, initialData, submitCallback } = {}) {
     checkIsInitialized();
 

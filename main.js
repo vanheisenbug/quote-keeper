@@ -56,7 +56,10 @@ toolbarController.init({
   toolbarView,
   renderTable: tableController.renderTable,
   openModal: modalController.open,
+  closeModal: modalController.close,
   renderForm: formController.buildForm,
+  addNewTableRow: tableController.addNewTableRow,
+  addNewQuote: quoteRecord.addNewQuote,
 });
 
 // Render the toolbar UI
