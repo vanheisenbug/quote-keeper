@@ -6,15 +6,21 @@ function createTableController() {
   let quotes = null;
   let tableUi = null;
   let modalOpener = null;
+  let modalCloser = null;
   let formRenderer = null;
   let confirmRenderer = null;
+  let quoteDetailsUpdater = null;
+  let tableRowUpdater = null;
 
   function init({
     quoteRecord,
     tableView,
     openModal,
+    closeModal,
     renderForm,
     renderConfirm,
+    updateQuoteDetails,
+    updateTableRow,
   }) {
     // Idempotent
     if (isInitialized) {
@@ -36,6 +42,10 @@ function createTableController() {
       throw new Error(`openModal cannot be ${openModal}`);
     }
 
+    if (!closeModal) {
+      throw new Error(`closeModal cannot be ${closeModal}`);
+    }
+
     if (!renderForm) {
       throw new Error(`renderForm cannot be ${renderForm}`);
     }
@@ -44,12 +54,23 @@ function createTableController() {
       throw new Error(`renderConfirm cannot be ${renderConfirm}`);
     }
 
+    if (!updateQuoteDetails) {
+      throw new Error(`updateQuoteDetails cannot be ${updateQuoteDetails}`);
+    }
+
+    if (!updateTableRow) {
+      throw new Error(`updateTableRow cannot be ${updateTableRow}`);
+    }
+
     // Assign the internal states with their respective dependencies
     quotes = quoteRecord;
     tableUi = tableView;
     modalOpener = openModal;
+    modalCloser = closeModal;
     formRenderer = renderForm;
     confirmRenderer = renderConfirm;
+    quoteDetailsUpdater = updateQuoteDetails;
+    tableRowUpdater = updateTableRow;
 
     // Mutate the internal flag isInitialized
     isInitialized = true;
@@ -118,19 +139,52 @@ function createTableController() {
       throw new Error(`This quote does not exist on record!`);
     }
 
-    // TODO - If I see this, I also need to check modal controller and form controller
-    // Because I feel like modal controller wrapper method needs improvement
     const formData = {
       action: "edit",
-      initialData: quoteInRecord, // the real data from record, not from form
+      initialData: quoteInRecord,
+      submitCallback: submitEditedQuote, // submitEditedQuote is the callback invoked when form is submitted
     };
 
-    // I think I made a mistake here
-    // I should have just open the modal with the form
-    // then make the form return entries
-    // then grab that returned entry
-    // and perform the actual editing here
-    modalOpener?.(formRenderer?.(formData));
+    const formToEditQuote = formRenderer?.(formData);
+
+    modalOpener?.(formToEditQuote);
+  }
+
+  function submitEditedQuote({ initialData, newQuote }) {
+    checkIsInitialized();
+
+    const formQuoteKey = Object.keys(newQuote); // TODO - can throw a type error
+
+    const hasChanges = formQuoteKey.some((key) => {
+      return newQuote[key] !== initialData[key];
+    });
+
+    if (!hasChanges) {
+      console.log("No changes made! Will not submit form!");
+      return;
+    }
+
+    // Building object format required for quoteDetailsUpdater method
+    const newQuoteValue = {
+      id: initialData.id,
+      text: newQuote.text,
+      author: newQuote.author,
+      source: newQuote.source,
+    };
+
+    const isUpdated = quoteDetailsUpdater?.(newQuoteValue);
+
+    if (!isUpdated) {
+      throw new Error(
+        `Unable to update quote! Something went wrong while updating. Received ${newQuoteValue}`,
+      );
+    }
+
+    console.log("Successfully updated!");
+
+    tableRowUpdater?.(newQuoteValue);
+
+    modalCloser?.();
   }
 
   function handleTrash(id) {

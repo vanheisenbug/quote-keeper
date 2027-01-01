@@ -78,87 +78,8 @@ function createFormController() {
     return formUi.buildForm({
       action,
       initialData,
-      // submitCallback is the callback fn passed by the buildForm caller
-      // And is the one that gets fired when the form submit event is fired
       onSubmit: submitCallback,
     });
-
-    // if (action === "edit") {
-    //   return formUi.buildForm({
-    //     action,
-    //     initialData,
-    //     callbacks: {
-    //       onEdit: handleQuoteEdit,
-    //     },
-    //   });
-    // } else if (action === "add") {
-    //   return formUi.buildForm({
-    //     action,
-    //     initialData,
-    //     callbacks: {
-    //       onAdd: handleAddQuote,
-    //     },
-    //   });
-    // }
-  }
-
-  function handleAddQuote({ action, formQuoteValues }) {
-    checkIsInitialized();
-
-    const addRequest = newQuoteAdder?.(formQuoteValues);
-
-    if (addRequest?.status !== "success") {
-      throw new Error(
-        `Unable to add new quote! Something went wrong! Received: ${formQuoteValues}`,
-      );
-    }
-
-    console.log("Successfully added new quote!");
-
-    const tableMode = action === "add" ? "active" : "trashed";
-
-    tableRowAdder?.({
-      tableMode,
-      newQuote: addRequest.payload,
-    });
-
-    modalCloser?.();
-  }
-
-  function handleQuoteEdit({ initialQuoteData, formQuoteValues }) {
-    checkIsInitialized();
-
-    const formQuoteKey = Object.keys(formQuoteValues);
-
-    const hasChanges = formQuoteKey.some((key) => {
-      return formQuoteValues[key] !== initialQuoteData[key];
-    });
-
-    if (!hasChanges) {
-      console.log("No changes made! Will not submit form!");
-      return;
-    }
-
-    const newQuoteValue = {
-      id: initialQuoteData.id,
-      text: formQuoteValues.text,
-      author: formQuoteValues.author,
-      source: formQuoteValues.source,
-    };
-
-    const isUpdated = quoteDetailsUpdater?.(newQuoteValue);
-
-    if (!isUpdated) {
-      throw new Error(
-        `Unable to update quote! Something went wrong while updating. Received ${newQuoteValue}`,
-      );
-    }
-
-    console.log("Successfully updated!");
-
-    tableRowUpdater?.(newQuoteValue);
-
-    modalCloser?.();
   }
 
   return {

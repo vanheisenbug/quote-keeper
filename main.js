@@ -74,8 +74,11 @@ tableController.init({
   quoteRecord, // passing the actual module instance reference
   tableView,
   openModal: modalController.open,
+  closeModal: modalController.close,
   renderForm: formController.buildForm,
   renderConfirm: confirmController.renderConfirm,
+  updateQuoteDetails: quoteRecord.updateQuoteDetails,
+  updateTableRow: tableController.updateTableRow,
 });
 
 // Render the table UI with active quotes

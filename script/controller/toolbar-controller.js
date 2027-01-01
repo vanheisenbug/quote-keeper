@@ -10,13 +10,13 @@ function createToolbarController() {
   let tableRowAdder = null;
 
   function init({
+    addNewQuote,
     toolbarView,
     renderTable,
+    addNewTableRow,
     openModal,
     closeModal,
     renderForm,
-    addNewTableRow,
-    addNewQuote,
   }) {
     // Idempotent check
     if (isInitialized) {
@@ -25,12 +25,22 @@ function createToolbarController() {
       );
     }
 
+    if (!addNewQuote) {
+      throw new Error(`addNewQuote cannot be ${addNewQuote}. Check main.js`);
+    }
+
     if (!toolbarView) {
       throw new Error(`toolbarView cannot be ${toolbarView}. Check main.js`);
     }
 
     if (!renderTable) {
       throw new Error(`renderTable cannot be ${renderTable}. Check main.js`);
+    }
+
+    if (!addNewTableRow) {
+      throw new Error(
+        `addNewTableRow cannot be ${addNewTableRow}. Check main.js`,
+      );
     }
 
     if (!openModal) {
@@ -43,16 +53,6 @@ function createToolbarController() {
 
     if (!renderForm) {
       throw new Error(`renderForm cannot be ${renderForm}. Check main.js`);
-    }
-
-    if (!addNewTableRow) {
-      throw new Error(
-        `addNewTableRow cannot be ${addNewTableRow}. Check main.js`,
-      );
-    }
-
-    if (!addNewQuote) {
-      throw new Error(`addNewQuote cannot be ${addNewQuote}. Check main.js`);
     }
 
     toolbarUi = toolbarView;
@@ -109,7 +109,10 @@ function createToolbarController() {
     modalOpener?.(formToAddNewQuote);
   }
 
-  function submitNewQuote(newQuote) {
+  // Only destructuring the newQuote since it's the only needed value when adding
+  function submitNewQuote({ newQuote }) {
+    checkIsInitialized();
+
     const newQuoteRequest = newQuoteAdder?.(newQuote);
 
     if (newQuoteRequest?.status !== "success") {

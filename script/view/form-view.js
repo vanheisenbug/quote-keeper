@@ -13,6 +13,7 @@ function createFormView() {
 
     // Track the built form with listener and the onSubmit
     activeForm = {
+      initialData,
       formNode: formUi,
       onSubmit,
     };
@@ -34,7 +35,7 @@ function createFormView() {
 
     if (!activeForm) return;
 
-    const { formNode, onSubmit } = activeForm;
+    const { initialData, formNode, onSubmit } = activeForm;
 
     const quoteTextInput = formNode.querySelector("#text");
     const authorInput = formNode.querySelector("#author");
@@ -48,9 +49,7 @@ function createFormView() {
 
     if (!validFormQuoteValues) return;
 
-    // When the submit event is fired and this method is called
-    // invoke the onSubmit callback passed from the caller
-    onSubmit?.(validFormQuoteValues);
+    onSubmit?.({ initialData, newQuote: validFormQuoteValues }); // I am passing an object here so I do not have to use an if/else
 
     // After submitting the form values
     destroyForm();
