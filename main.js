@@ -47,13 +47,10 @@ confirmController.init({ confirmView });
 // Start the toolbar controller
 toolbarController.init({
   toolbarView,
-  addNewQuote: quoteRecord.addNewQuote,
-  renderTable: tableController.renderTable,
-  addNewTableRow: tableController.addNewTableRow,
-  openModal: modalController.open,
-  closeModal: modalController.close,
-  renderForm: formController.buildForm,
-  destroyForm: formController.destroyForm,
+  quoteRecord,
+  tableController,
+  modalController,
+  formController,
 });
 
 // Render the toolbar UI

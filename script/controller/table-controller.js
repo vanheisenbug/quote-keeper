@@ -1,10 +1,10 @@
 function createTableController() {
   let isInitialized = false;
 
-  let quotes = null; // quote record model
-  let tableUi = null; // table view
-  let appModal = null; // modal controller
-  let appForm = null; // form controller
+  let quotes = null;
+  let tableUi = null;
+  let appModal = null;
+  let appForm = null;
   let appConfirmPopup = null;
 
   function init({
@@ -42,17 +42,14 @@ function createTableController() {
       throw new Error(`confirmController cannot be ${confirmController}`);
     }
 
-    // Assign the internal states with their respective dependencies
-    quotes = quoteRecord; // quote record model
-    tableUi = tableView; // table view
-    appModal = modalController; // modal controller
+    quotes = quoteRecord;
+    tableUi = tableView;
+    appModal = modalController;
     appForm = formController;
     appConfirmPopup = confirmController;
 
-    // Mutate the internal flag isInitialized
     isInitialized = true;
 
-    // Log on Success
     console.log("Table Controller is now initialized with dependencies!");
   }
 
@@ -65,7 +62,6 @@ function createTableController() {
   }
 
   function renderTable({ tableRenderMode }) {
-    // Perform checking if init is invoked first
     checkIsInitialized();
 
     if (tableRenderMode === "active") {
@@ -106,10 +102,8 @@ function createTableController() {
   }
 
   function handleEdit(id) {
-    // Perform checking if init is invoked first
     checkIsInitialized();
 
-    // check database if id exist
     const quoteInRecord = quotes.findQuoteFromRecord(id);
 
     if (!quoteInRecord) {
@@ -119,7 +113,7 @@ function createTableController() {
     const formData = {
       action: "edit",
       initialData: quoteInRecord,
-      submitCallback: submitEditedQuote, // submitEditedQuote is the callback invoked when form is submitted
+      submitCallback: submitEditedQuote,
     };
 
     const formToEditQuote = appForm?.buildForm(formData);
@@ -138,8 +132,7 @@ function createTableController() {
 
     if (!hasChanges) {
       console.log("No changes made! Will not submit form!");
-      // Spotted a bug here
-      // It destroys the form because destroyForm always executes inside the form view
+
       return;
     }
 
@@ -161,17 +154,15 @@ function createTableController() {
 
     console.log("Successfully updated!");
 
-    updateTableRow(newQuoteValue); // I found out I was literally injecting this method to its own environment
+    updateTableRow(newQuoteValue);
 
     appForm.destroyForm();
     appModal.close();
   }
 
   function handleTrash(id) {
-    // Perform checking if init is invoked first
     checkIsInitialized();
 
-    // check database if id exist
     const quoteInRecord = quotes.findQuoteFromRecord(id);
 
     if (!quoteInRecord) {
@@ -193,17 +184,13 @@ function createTableController() {
     console.log("delete");
   }
 
-  // View Method Wrapper called by other controllers to access the table view
   function addNewTableRow({ tableMode, newQuote }) {
-    // Perform checking if init is invoked first
     checkIsInitialized();
 
     tableUi.addNewTableRow({ tableMode, rowData: newQuote });
   }
 
-  // View Method Wrapper called by other controllers to access the table view
   function updateTableRow(newRowData = {}) {
-    // Perform checking if init is invoked first
     checkIsInitialized();
 
     // id is for checking which row
@@ -221,7 +208,6 @@ function createTableController() {
   };
 }
 
-// NOW only exporting one instance without requiring args
 const tableController = createTableController();
 
 export default tableController;

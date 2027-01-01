@@ -1,24 +1,18 @@
 function createToolbarController() {
   let isInitialized = false;
 
-  let newQuoteAdder = null;
+  let quotes = null;
+  let appTable = null;
   let toolbarUi = null;
-  let tableRenderer = null;
-  let modalOpener = null;
-  let modalCloser = null;
-  let formRenderer = null;
-  let formDestroyer = null;
-  let tableRowAdder = null;
+  let appModal = null;
+  let appForm = null;
 
   function init({
-    addNewQuote,
     toolbarView,
-    renderTable,
-    addNewTableRow,
-    openModal,
-    closeModal,
-    renderForm,
-    destroyForm,
+    quoteRecord,
+    tableController,
+    modalController,
+    formController,
   }) {
     // Idempotent check
     if (isInitialized) {
@@ -27,48 +21,37 @@ function createToolbarController() {
       );
     }
 
-    if (!addNewQuote) {
-      throw new Error(`addNewQuote cannot be ${addNewQuote}. Check main.js`);
+    if (!quoteRecord) {
+      throw new Error(`quoteRecord cannot be ${quoteRecord}. Check main.js`);
     }
 
     if (!toolbarView) {
       throw new Error(`toolbarView cannot be ${toolbarView}. Check main.js`);
     }
 
-    if (!renderTable) {
-      throw new Error(`renderTable cannot be ${renderTable}. Check main.js`);
-    }
-
-    if (!addNewTableRow) {
+    if (!tableController) {
       throw new Error(
-        `addNewTableRow cannot be ${addNewTableRow}. Check main.js`,
+        `tableController cannot be ${tableController}. Check main.js`,
       );
     }
 
-    if (!openModal) {
-      throw new Error(`openModal cannot be ${openModal}. Check main.js`);
+    if (!modalController) {
+      throw new Error(
+        `modalController cannot be ${modalController}. Check main.js`,
+      );
     }
 
-    if (!closeModal) {
-      throw new Error(`closeModal cannot be ${closeModal}. Check main.js`);
-    }
-
-    if (!renderForm) {
-      throw new Error(`renderForm cannot be ${renderForm}. Check main.js`);
-    }
-
-    if (!destroyForm) {
-      throw new Error(`destroyForm cannot be ${destroyForm}. Check main.js`);
+    if (!formController) {
+      throw new Error(
+        `formController cannot be ${formController}. Check main.js`,
+      );
     }
 
     toolbarUi = toolbarView;
-    tableRenderer = renderTable;
-    modalOpener = openModal;
-    modalCloser = closeModal;
-    formRenderer = renderForm;
-    formDestroyer = destroyForm;
-    tableRowAdder = addNewTableRow;
-    newQuoteAdder = addNewQuote;
+    quotes = quoteRecord;
+    appTable = tableController;
+    appModal = modalController;
+    appForm = formController;
 
     isInitialized = true;
 
@@ -111,16 +94,16 @@ function createToolbarController() {
       submitCallback: submitNewQuote,
     };
 
-    const formToAddNewQuote = formRenderer?.(formData);
+    const formToAddNewQuote = appForm.buildForm?.(formData);
 
-    modalOpener?.(formToAddNewQuote);
+    appModal.open(formToAddNewQuote);
   }
 
   // Only destructuring the newQuote since it's the only needed value when adding
   function submitNewQuote({ newQuote }) {
     checkIsInitialized();
 
-    const newQuoteRequest = newQuoteAdder?.(newQuote);
+    const newQuoteRequest = quotes.addNewQuote(newQuote);
 
     if (newQuoteRequest?.status !== "success") {
       throw new Error(
@@ -130,20 +113,20 @@ function createToolbarController() {
 
     console.log("Successfully added new quote!");
 
-    tableRowAdder?.({
+    appTable.addNewTableRow?.({
       tableMode: "active",
       newQuote: newQuoteRequest.payload,
     });
 
     // Ensure to destroy the form (Although my buildForm already destroys any previous forms)
-    formDestroyer?.();
-    modalCloser?.();
+    appForm.destroyForm?.();
+    appModal.close();
   }
 
   function handleShowTrashedQuotes() {
     checkIsInitialized();
 
-    tableRenderer?.({ tableRenderMode: "trashed" });
+    appTable.renderTable?.({ tableRenderMode: "trashed" });
   }
 
   function handleDeleteAllQuotes() {
