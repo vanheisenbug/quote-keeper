@@ -16,7 +16,6 @@ function createFormView() {
 
     const { action, formNode, initialData, eventHandlers } = activeForm;
 
-    // grab the form inputs
     const quoteTextInput = formNode.querySelector("#text");
     const authorInput = formNode.querySelector("#author");
     const sourceInput = formNode.querySelector("#source");
@@ -27,7 +26,6 @@ function createFormView() {
       source: sourceInput,
     });
 
-    // TODO - not satisfied with this for now
     if (!validQuoteEntry) return;
 
     if (action === "add") {
@@ -40,7 +38,6 @@ function createFormView() {
     }
   }
 
-  // Will redo this function TODOOOOOOOOOOOOOOOOO
   function validateFormEntry(entry = {}) {
     const trimmedInputValues = {
       text: entry.text.value.trim(),
@@ -56,7 +53,6 @@ function createFormView() {
       }
     });
 
-    // TODO not good code
     Object.keys(trimmedInputValues).forEach((input) => {
       const formGroup = entry[input].closest(".app-form__group");
       const errorDisplay = formGroup.querySelector(".app-form__error");
@@ -64,7 +60,6 @@ function createFormView() {
       errorDisplay.style.display = "none";
     });
 
-    // TODO - not good code
     if (emptyInput.length > 0) {
       emptyInput.forEach((input) => {
         const formGroup = entry[input].closest(".app-form__group");
@@ -80,7 +75,6 @@ function createFormView() {
   }
 
   function buildForm({ action, initialData, callbacks = {} } = {}) {
-    // Perform clean up first so existing form and its listeners are destroyed
     destroyForm();
 
     const form = document.createElement("form");
@@ -179,13 +173,11 @@ function createFormView() {
     // Add the listener during DOM creation
     form.addEventListener("submit", handleFormSubmit);
 
-    // Storing the created form reference to the activeForm variable
-    // including its handlers
     activeForm = {
       action,
       formNode: form,
       initialData,
-      eventHandlers: callbacks, // Passing the method references from form controller
+      eventHandlers: callbacks,
     };
 
     return form;
@@ -193,7 +185,7 @@ function createFormView() {
 
   return {
     buildForm,
-    destroyForm, // Will probably remove this
+    destroyForm,
   };
 }
 

@@ -1,6 +1,4 @@
 function createModalView(modalSelector) {
-  let isListening = false;
-
   const appModal = document.getElementById(modalSelector);
   const appModalContentContainer = appModal.querySelector("#app-modal-content");
 
@@ -8,6 +6,70 @@ function createModalView(modalSelector) {
     throw new Error(
       `Modal element with id '${modalSelector}' was not found in the HTML DOM!`,
     );
+  }
+
+  const RENDERABLE_TYPES = [
+    Node.ELEMENT_NODE,
+    Node.TEXT_NODE,
+    Node.DOCUMENT_FRAGMENT_NODE,
+  ];
+
+  let isListening = false;
+
+  function open(contentToRender) {
+    bindHandlers();
+    renderContent(contentToRender);
+    appModal.showModal();
+  }
+
+  function close() {
+    unbindHandlers();
+    clearContent();
+    appModal.close();
+  }
+
+  function renderContent(content) {
+    if (!isRenderableNode(content)) {
+      throw new TypeError(
+        `Modal Expects an Element, Text node, or DocumentFragment! Received: ${content}`,
+      );
+    }
+
+    appModalContentContainer.replaceChildren(content);
+  }
+
+  function clearContent() {
+    appModalContentContainer.replaceChildren();
+  }
+
+  function isRenderableNode(node) {
+    return node instanceof Node && RENDERABLE_TYPES.includes(node.nodeType);
+  }
+
+  // Method called on appModal click event
+  function handleModalClick(event) {
+    const target = event.target;
+
+    // backdrop click
+    if (target === appModal) {
+      // TODO - ask close confirmation before actually closing
+      close();
+    }
+
+    // X (Close Icon)
+    if (target.closest("#app-modal-close-btn")) {
+      // TODO - ask close confirmation before actually closing
+      close();
+    }
+  }
+
+  // Method called on appModal cancel event
+  // ESCP key is pressed
+  function handleEscpKeyPress(event) {
+    event.preventDefault();
+
+    // TODO - ask close confirmation before actually closing
+    close();
   }
 
   function bindHandlers() {
@@ -25,58 +87,6 @@ function createModalView(modalSelector) {
       appModal.removeEventListener("cancel", handleEscpKeyPress);
       isListening = false;
     }
-  }
-
-  function handleModalClick(event) {
-    const target = event.target;
-
-    // backdrop click
-    if (target === appModal) {
-      close();
-    }
-
-    // X (Close Icon)
-    if (target.closest("#app-modal-close-btn")) {
-      close();
-    }
-  }
-
-  // ESCP key is pressed
-  function handleEscpKeyPress(event) {
-    event.preventDefault();
-
-    console.log("first press");
-    close();
-  }
-
-  function renderContent({ content } = {}) {
-    // TODO - I just discovered this bug
-    // If I miss to make a return statement of a method that is supposed to build a DOM
-    // this here renders undefined
-    // the check is not yet correct since it's not the right one to check if it's instance of Node
-    if (!content) {
-      throw new Error(
-        `Modal content must be a valid DOM element! Received: ${content}`,
-      );
-    }
-
-    appModalContentContainer.replaceChildren(content);
-  }
-
-  function clearContent() {
-    appModalContentContainer.replaceChildren();
-  }
-
-  function open({ contentToRender } = {}) {
-    bindHandlers();
-    renderContent({ content: contentToRender });
-    appModal.showModal();
-  }
-
-  function close() {
-    unbindHandlers();
-    clearContent();
-    appModal.close();
   }
 
   return {

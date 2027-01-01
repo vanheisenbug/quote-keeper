@@ -14,7 +14,6 @@ function createToolbarController() {
       );
     }
 
-    // Check if args are not null or undefined
     if (!toolbarView) {
       throw new Error(`toolbarView cannot be ${toolbarView}`);
     }
@@ -31,7 +30,6 @@ function createToolbarController() {
       throw new Error(`renderForm cannot be ${renderForm}`);
     }
 
-    // Assign internal states with init arguments
     toolbarUi = toolbarView;
     tableRenderer = renderTable;
     modalOpener = openModal;
@@ -52,54 +50,45 @@ function createToolbarController() {
     }
   }
 
+  // View's renderToolbar method wrapper
   function renderToolbar() {
-    // perform the check for init method
     checkIsInitialized();
 
-    // Binds the listners
+    // Call's View method passing 3 controller method pointers as an object props
+    // These method pointers act as callbacks that get triggered on the View
+    // when the click event is fired
     toolbarUi.bindHandlers({
       onAddQuote: handleAddQuotes,
       onShowTrashedQuotes: handleShowTrashedQuotes,
       onDeleteAllQuotes: handleDeleteAllQuotes,
     });
 
-    // render the toolbar
     toolbarUi.renderToolbar();
   }
 
+  // This should be the one responsible in adding new quote
   function handleAddQuotes() {
-    // perform the check for init method
+    // the modal should open
+    // the modal should contain a form
+    // since the form submit event is not synchronous, I should pass a callback
+    // Pass a callback that gets executed when the form's submit event fires
+    // this callback should be the one responsible in taking the validated form inputs
+    // call the quoteRecord to perform adding of new quotes
+    // close the modal
+
     checkIsInitialized();
 
-    // TODO - if it's add action, I am only passing empty {} which feels off to me
     const formData = {
       action: "add",
-      initialData: {}, // Empty for adding - TODO
+      initialData: {},
     };
 
     const addForm = formRenderer?.(formData);
 
-    // Dammmnnn I can't starttttt
-    // I thought grabing the return from the formcontroller's value would be easy
-    // Since form submit is async and my form is built dynamically or injected through the modal
-    // I can't consecutively grab both the form DOM and the result of the submit event
-    // The only logical thing I can think that solves would be to store the form entry values
-    // internally either on view or form controller, expose a method that reads them and that's it
-    // but I feel like polling flags like that is not really good practice
-    // I feel like putting states in view or in controller is also MVC either
-    // MANNNNNNNN
-
     modalOpener?.(addForm);
-
-    // I'll start here with the refactoring
-    // Since it is the toolbar controller that has the method to add new quotes
-    // It should not let the rendered form continue with what toolbar is supposed to do
-
-    // Grab the information returned by the form controller's renderer
   }
 
   function handleShowTrashedQuotes() {
-    // perform the check for init method
     checkIsInitialized();
 
     tableRenderer?.({ tableRenderMode: "trashed" });
@@ -115,7 +104,6 @@ function createToolbarController() {
   };
 }
 
-// NOW exposing only one instance without arguments needed
 const toolbarController = createToolbarController();
 
 export default toolbarController;

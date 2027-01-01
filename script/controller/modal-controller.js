@@ -9,34 +9,30 @@ function createModalController() {
       );
     }
 
-    // Check dependency args passed
     if (!modalView) {
       throw new Error(`modalView cannot be ${modalView}`);
     }
 
-    // Assign internal state
     modalUi = modalView;
 
-    // mutate internal flag
     isInitialized = true;
 
     console.log("modalController init method is now initialized!");
   }
 
-  // TODO - I will check table controller and form controller to improve this
-  // TODO - Maybe it's here where I have to check whether a modal needs to be closed
-  // or if there are values in the form
+  // Modal View method wrapper to expose it through this controller
   function open(contentToRender) {
-    // perform the check if init is invoked
     checkIsInitialized();
 
-    modalUi.open({ contentToRender });
+    // The actual modal view method
+    modalUi.open(contentToRender);
   }
 
+  // Modal View method wrapper to expose it through this controller
   function close() {
-    // perform the check if init is invoked
     checkIsInitialized();
 
+    // The actual modal view method
     modalUi.close();
   }
 
@@ -55,7 +51,6 @@ function createModalController() {
   };
 }
 
-// NOW only exports one instance with no args required
 const modalController = createModalController();
 
 export default modalController;

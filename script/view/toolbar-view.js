@@ -13,22 +13,6 @@ function createToolbarView(toolbarSelector) {
     );
   }
 
-  function handleToolbarClick(event) {
-    const target = event.target;
-
-    const actionBtn = target.closest("[data-action]");
-
-    if (!actionBtn) return;
-
-    if (actionBtn.dataset.action === "add-quote") {
-      eventHandlers.onAddQuote?.("new quote here");
-    } else if (actionBtn.dataset.action === "show-trashed-quotes") {
-      eventHandlers.onShowTrashedQuotes?.();
-    } else if (actionBtn.dataset.action === "delete-all-quotes") {
-      eventHandlers.onDeleteAllQuotes?.();
-    }
-  }
-
   function bindHandlers(callbacks) {
     if (!checker.isNonEmptyObject(callbacks)) {
       throw new TypeError(
@@ -69,6 +53,26 @@ function createToolbarView(toolbarSelector) {
 
       toolbarContainer.removeEventListener("click", handleToolbarClick);
       isListening = false;
+    }
+  }
+
+  // This method is invoked when a click event happens in the toolbarContainer
+  function handleToolbarClick(event) {
+    const target = event.target;
+
+    const actionBtn = target.closest("[data-action]");
+
+    if (!actionBtn) return;
+
+    if (actionBtn.dataset.action === "add-quote") {
+      // Invoke the toolbar controller's handleAddQuotes method
+      eventHandlers.onAddQuote?.();
+    } else if (actionBtn.dataset.action === "show-trashed-quotes") {
+      // Invoke the toolbar controller's handleShowTrashedQuotes method
+      eventHandlers.onShowTrashedQuotes?.();
+    } else if (actionBtn.dataset.action === "delete-all-quotes") {
+      // Invoke the toolbar controller's handleDeleteAllQuotes method
+      eventHandlers.onDeleteAllQuotes?.();
     }
   }
 
