@@ -47,13 +47,13 @@ confirmController.init({ confirmView });
 // Start the toolbar controller
 toolbarController.init({
   toolbarView,
+  addNewQuote: quoteRecord.addNewQuote,
   renderTable: tableController.renderTable,
+  addNewTableRow: tableController.addNewTableRow,
   openModal: modalController.open,
   closeModal: modalController.close,
   renderForm: formController.buildForm,
   destroyForm: formController.destroyForm,
-  addNewTableRow: tableController.addNewTableRow,
-  addNewQuote: quoteRecord.addNewQuote,
 });
 
 // Render the toolbar UI
@@ -65,15 +65,11 @@ toolbarController.renderToolbar();
 
 // Start the table controller
 tableController.init({
-  quoteRecord, // passing the actual module instance reference
+  quoteRecord,
   tableView,
-  openModal: modalController.open,
-  closeModal: modalController.close,
-  renderForm: formController.buildForm,
-  destroyForm: formController.destroyForm,
-  renderConfirm: confirmController.renderConfirm,
-  updateQuoteDetails: quoteRecord.updateQuoteDetails,
-  updateTableRow: tableController.updateTableRow,
+  modalController,
+  formController,
+  confirmController,
 });
 
 // Render the table UI with active quotes

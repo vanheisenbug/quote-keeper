@@ -1,28 +1,18 @@
 function createTableController() {
   let isInitialized = false;
 
-  // Represents all quote record
-  // Naming it like this because I don't want to reuse the same variable name quoteRecord
-  let quotes = null;
-  let tableUi = null;
-  let modalOpener = null;
-  let modalCloser = null;
-  let formRenderer = null;
-  let formDestroyer = null;
-  let confirmRenderer = null;
-  let quoteDetailsUpdater = null;
-  let tableRowUpdater = null;
+  let quotes = null; // quote record model
+  let tableUi = null; // table view
+  let appModal = null; // modal controller
+  let appForm = null; // form controller
+  let appConfirmPopup = null;
 
   function init({
     quoteRecord,
     tableView,
-    openModal,
-    closeModal,
-    renderForm,
-    destroyForm,
-    renderConfirm,
-    updateQuoteDetails,
-    updateTableRow,
+    modalController,
+    formController,
+    confirmController,
   }) {
     // Idempotent
     if (isInitialized) {
@@ -40,44 +30,24 @@ function createTableController() {
       throw new Error(`tableView cannot be ${tableView}`);
     }
 
-    if (!openModal) {
-      throw new Error(`openModal cannot be ${openModal}`);
+    if (!modalController) {
+      throw new Error(`modalController cannot be ${modalController}`);
     }
 
-    if (!closeModal) {
-      throw new Error(`closeModal cannot be ${closeModal}`);
+    if (!formController) {
+      throw new Error(`formController cannot be ${formController}`);
     }
 
-    if (!renderForm) {
-      throw new Error(`renderForm cannot be ${renderForm}`);
-    }
-
-    if (!destroyForm) {
-      throw new Error(`destroyForm cannot be ${destroyForm}. Check main.js`);
-    }
-
-    if (!renderConfirm) {
-      throw new Error(`renderConfirm cannot be ${renderConfirm}`);
-    }
-
-    if (!updateQuoteDetails) {
-      throw new Error(`updateQuoteDetails cannot be ${updateQuoteDetails}`);
-    }
-
-    if (!updateTableRow) {
-      throw new Error(`updateTableRow cannot be ${updateTableRow}`);
+    if (!confirmController) {
+      throw new Error(`confirmController cannot be ${confirmController}`);
     }
 
     // Assign the internal states with their respective dependencies
-    quotes = quoteRecord;
-    tableUi = tableView;
-    modalOpener = openModal;
-    modalCloser = closeModal;
-    formRenderer = renderForm;
-    formDestroyer = destroyForm;
-    confirmRenderer = renderConfirm;
-    quoteDetailsUpdater = updateQuoteDetails;
-    tableRowUpdater = updateTableRow;
+    quotes = quoteRecord; // quote record model
+    tableUi = tableView; // table view
+    appModal = modalController; // modal controller
+    appForm = formController;
+    appConfirmPopup = confirmController;
 
     // Mutate the internal flag isInitialized
     isInitialized = true;
@@ -152,9 +122,9 @@ function createTableController() {
       submitCallback: submitEditedQuote, // submitEditedQuote is the callback invoked when form is submitted
     };
 
-    const formToEditQuote = formRenderer?.(formData);
+    const formToEditQuote = appForm?.buildForm(formData);
 
-    modalOpener?.(formToEditQuote);
+    appModal.open(formToEditQuote);
   }
 
   function submitEditedQuote({ initialData, newQuote }) {
@@ -181,7 +151,7 @@ function createTableController() {
       source: newQuote.source,
     };
 
-    const isUpdated = quoteDetailsUpdater?.(newQuoteValue);
+    const isUpdated = quotes.updateQuoteDetails(newQuoteValue);
 
     if (!isUpdated) {
       throw new Error(
@@ -191,10 +161,10 @@ function createTableController() {
 
     console.log("Successfully updated!");
 
-    tableRowUpdater?.(newQuoteValue);
+    updateTableRow(newQuoteValue); // I found out I was literally injecting this method to its own environment
 
-    formDestroyer?.();
-    modalCloser?.();
+    appForm.destroyForm();
+    appModal.close();
   }
 
   function handleTrash(id) {
@@ -210,7 +180,9 @@ function createTableController() {
 
     const message = `Are you sure you want to move this quote to your trash?`;
 
-    modalOpener?.(confirmRenderer?.({ message }));
+    const confirmPopup = appConfirmPopup.renderConfirm({ message });
+
+    appModal.open(confirmPopup);
   }
 
   function handleRestore(id) {
