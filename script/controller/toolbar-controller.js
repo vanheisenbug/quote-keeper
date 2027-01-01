@@ -68,24 +68,21 @@ function createToolbarController() {
 
   // This should be the one responsible in adding new quote
   function handleAddQuotes() {
-    // the modal should open
-    // the modal should contain a form
-    // since the form submit event is not synchronous, I should pass a callback
-    // Pass a callback that gets executed when the form's submit event fires
-    // this callback should be the one responsible in taking the validated form inputs
-    // call the quoteRecord to perform adding of new quotes
-    // close the modal
-
     checkIsInitialized();
 
     const formData = {
       action: "add",
       initialData: {},
+      submitCallback: submitNewQuote,
     };
 
     const addForm = formRenderer?.(formData);
 
     modalOpener?.(addForm);
+  }
+
+  function submitNewQuote(newQuote) {
+    console.log(newQuote);
   }
 
   function handleShowTrashedQuotes() {

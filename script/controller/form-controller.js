@@ -70,26 +70,34 @@ function createFormController() {
     }
   }
 
-  function buildForm({ action, initialData } = {}) {
+  function buildForm({ action, initialData, submitCallback } = {}) {
     checkIsInitialized();
 
-    if (action === "edit") {
-      return formUi.buildForm({
-        action,
-        initialData,
-        callbacks: {
-          onEdit: handleQuoteEdit,
-        },
-      });
-    } else if (action === "add") {
-      return formUi.buildForm({
-        action,
-        initialData,
-        callbacks: {
-          onAdd: handleAddQuote,
-        },
-      });
-    }
+    return formUi.buildForm({
+      action,
+      initialData,
+      // submitCallback is the callback fn passed by the buildForm caller
+      // And is the one that gets fired when the form submit event is fired
+      onSubmit: submitCallback,
+    });
+
+    // if (action === "edit") {
+    //   return formUi.buildForm({
+    //     action,
+    //     initialData,
+    //     callbacks: {
+    //       onEdit: handleQuoteEdit,
+    //     },
+    //   });
+    // } else if (action === "add") {
+    //   return formUi.buildForm({
+    //     action,
+    //     initialData,
+    //     callbacks: {
+    //       onAdd: handleAddQuote,
+    //     },
+    //   });
+    // }
   }
 
   function handleAddQuote({ action, formQuoteValues }) {

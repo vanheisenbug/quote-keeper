@@ -1,6 +1,26 @@
 function createFormView() {
   let activeForm = null;
 
+  function buildForm({ action, initialData, onSubmit }) {
+    // Clear previous form if there is
+    destroyForm();
+
+    // Build a new form UI (DOM Node)
+    const formUi = buildFormUi({ action, initialData });
+
+    // Attach a click listener to the built form node
+    formUi.addEventListener("submit", handleFormSubmit);
+
+    // Track the built form with listener and the onSubmit
+    activeForm = {
+      formNode: formUi,
+      onSubmit,
+    };
+
+    // Return the form node for rendering purposes
+    return formUi;
+  }
+
   function destroyForm() {
     if (!activeForm) return;
 
@@ -14,69 +34,29 @@ function createFormView() {
 
     if (!activeForm) return;
 
-    const { action, formNode, initialData, eventHandlers } = activeForm;
+    const { formNode, onSubmit } = activeForm;
 
     const quoteTextInput = formNode.querySelector("#text");
     const authorInput = formNode.querySelector("#author");
     const sourceInput = formNode.querySelector("#source");
 
-    const validQuoteEntry = validateFormEntry({
+    const validFormQuoteValues = validateFormEntry({
       text: quoteTextInput,
       author: authorInput,
       source: sourceInput,
     });
 
-    if (!validQuoteEntry) return;
+    if (!validFormQuoteValues) return;
 
-    if (action === "add") {
-      eventHandlers?.onAdd?.({ action, formQuoteValues: validQuoteEntry });
-    } else if (action == "edit") {
-      eventHandlers?.onEdit?.({
-        initialQuoteData: initialData,
-        formQuoteValues: validQuoteEntry,
-      });
-    }
-  }
+    // When the submit event is fired and this method is called
+    // invoke the onSubmit callback passed from the caller
+    onSubmit?.(validFormQuoteValues);
 
-  function validateFormEntry(entry = {}) {
-    const trimmedInputValues = {
-      text: entry.text.value.trim(),
-      author: entry.author.value.trim(),
-      source: entry.source.value.trim(),
-    };
-
-    const emptyInput = [];
-
-    Object.keys(trimmedInputValues).forEach((key) => {
-      if (trimmedInputValues[key] === "") {
-        emptyInput.push(key);
-      }
-    });
-
-    Object.keys(trimmedInputValues).forEach((input) => {
-      const formGroup = entry[input].closest(".app-form__group");
-      const errorDisplay = formGroup.querySelector(".app-form__error");
-
-      errorDisplay.style.display = "none";
-    });
-
-    if (emptyInput.length > 0) {
-      emptyInput.forEach((input) => {
-        const formGroup = entry[input].closest(".app-form__group");
-        const errorDisplay = formGroup.querySelector(".app-form__error");
-
-        errorDisplay.style.display = "block";
-      });
-
-      return;
-    }
-
-    return trimmedInputValues;
-  }
-
-  function buildForm({ action, initialData, callbacks = {} } = {}) {
+    // After submitting the form values
     destroyForm();
+  }
 
+  function buildFormUi({ action, initialData } = {}) {
     const form = document.createElement("form");
     form.id = "app-form";
     form.classList.add("app-form");
@@ -170,17 +150,43 @@ function createFormView() {
       btn,
     );
 
-    // Add the listener during DOM creation
-    form.addEventListener("submit", handleFormSubmit);
+    return form;
+  }
 
-    activeForm = {
-      action,
-      formNode: form,
-      initialData,
-      eventHandlers: callbacks,
+  function validateFormEntry(entry = {}) {
+    const trimmedInputValues = {
+      text: entry.text.value.trim(),
+      author: entry.author.value.trim(),
+      source: entry.source.value.trim(),
     };
 
-    return form;
+    const emptyInput = [];
+
+    Object.keys(trimmedInputValues).forEach((key) => {
+      if (trimmedInputValues[key] === "") {
+        emptyInput.push(key);
+      }
+    });
+
+    Object.keys(trimmedInputValues).forEach((input) => {
+      const formGroup = entry[input].closest(".app-form__group");
+      const errorDisplay = formGroup.querySelector(".app-form__error");
+
+      errorDisplay.style.display = "none";
+    });
+
+    if (emptyInput.length > 0) {
+      emptyInput.forEach((input) => {
+        const formGroup = entry[input].closest(".app-form__group");
+        const errorDisplay = formGroup.querySelector(".app-form__error");
+
+        errorDisplay.style.display = "block";
+      });
+
+      return;
+    }
+
+    return trimmedInputValues;
   }
 
   return {
