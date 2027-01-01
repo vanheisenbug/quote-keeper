@@ -58,6 +58,7 @@ toolbarController.init({
   openModal: modalController.open,
   closeModal: modalController.close,
   renderForm: formController.buildForm,
+  destroyForm: formController.destroyForm,
   addNewTableRow: tableController.addNewTableRow,
   addNewQuote: quoteRecord.addNewQuote,
 });
@@ -76,6 +77,7 @@ tableController.init({
   openModal: modalController.open,
   closeModal: modalController.close,
   renderForm: formController.buildForm,
+  destroyForm: formController.destroyForm,
   renderConfirm: confirmController.renderConfirm,
   updateQuoteDetails: quoteRecord.updateQuoteDetails,
   updateTableRow: tableController.updateTableRow,

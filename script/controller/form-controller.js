@@ -82,9 +82,20 @@ function createFormController() {
     });
   }
 
+  // Exposing a wrapper to destory form
+  // my buildForm method already has a guard that destroys forms
+  // But I'll keep doing this just to become a habit in ensuring I clear any possible data that has to be logically cleared
+  // Although, JS will GC it since it gets removed from the DOM anyways
+  function destroyForm() {
+    checkIsInitialized();
+
+    formUi.destroyForm();
+  }
+
   return {
     init,
     buildForm,
+    destroyForm,
   };
 }
 

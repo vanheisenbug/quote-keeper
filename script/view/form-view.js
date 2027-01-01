@@ -18,6 +18,9 @@ function createFormView() {
       onSubmit,
     };
 
+    // Just a log
+    console.log("Form has been created!");
+
     // Return the form node for rendering purposes
     return formUi;
   }
@@ -28,6 +31,9 @@ function createFormView() {
     activeForm.formNode.removeEventListener("submit", handleFormSubmit);
     activeForm.formNode.remove();
     activeForm = null;
+
+    // Just a log
+    console.log("Form has been destroyed!");
   }
 
   function handleFormSubmit(event) {
@@ -50,9 +56,6 @@ function createFormView() {
     if (!validFormQuoteValues) return;
 
     onSubmit?.({ initialData, newQuote: validFormQuoteValues }); // I am passing an object here so I do not have to use an if/else
-
-    // After submitting the form values
-    destroyForm();
   }
 
   function buildFormUi({ action, initialData } = {}) {
@@ -190,6 +193,7 @@ function createFormView() {
 
   return {
     buildForm,
+    destroyForm, // Looks like I have to expose this
   };
 }
 

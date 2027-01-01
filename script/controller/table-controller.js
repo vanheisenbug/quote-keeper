@@ -8,6 +8,7 @@ function createTableController() {
   let modalOpener = null;
   let modalCloser = null;
   let formRenderer = null;
+  let formDestroyer = null;
   let confirmRenderer = null;
   let quoteDetailsUpdater = null;
   let tableRowUpdater = null;
@@ -18,6 +19,7 @@ function createTableController() {
     openModal,
     closeModal,
     renderForm,
+    destroyForm,
     renderConfirm,
     updateQuoteDetails,
     updateTableRow,
@@ -50,6 +52,10 @@ function createTableController() {
       throw new Error(`renderForm cannot be ${renderForm}`);
     }
 
+    if (!destroyForm) {
+      throw new Error(`destroyForm cannot be ${destroyForm}. Check main.js`);
+    }
+
     if (!renderConfirm) {
       throw new Error(`renderConfirm cannot be ${renderConfirm}`);
     }
@@ -68,6 +74,7 @@ function createTableController() {
     modalOpener = openModal;
     modalCloser = closeModal;
     formRenderer = renderForm;
+    formDestroyer = destroyForm;
     confirmRenderer = renderConfirm;
     quoteDetailsUpdater = updateQuoteDetails;
     tableRowUpdater = updateTableRow;
@@ -161,6 +168,8 @@ function createTableController() {
 
     if (!hasChanges) {
       console.log("No changes made! Will not submit form!");
+      // Spotted a bug here
+      // It destroys the form because destroyForm always executes inside the form view
       return;
     }
 
@@ -184,6 +193,7 @@ function createTableController() {
 
     tableRowUpdater?.(newQuoteValue);
 
+    formDestroyer?.();
     modalCloser?.();
   }
 

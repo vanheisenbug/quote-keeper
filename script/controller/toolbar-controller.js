@@ -7,6 +7,7 @@ function createToolbarController() {
   let modalOpener = null;
   let modalCloser = null;
   let formRenderer = null;
+  let formDestroyer = null;
   let tableRowAdder = null;
 
   function init({
@@ -17,6 +18,7 @@ function createToolbarController() {
     openModal,
     closeModal,
     renderForm,
+    destroyForm,
   }) {
     // Idempotent check
     if (isInitialized) {
@@ -55,11 +57,16 @@ function createToolbarController() {
       throw new Error(`renderForm cannot be ${renderForm}. Check main.js`);
     }
 
+    if (!destroyForm) {
+      throw new Error(`destroyForm cannot be ${destroyForm}. Check main.js`);
+    }
+
     toolbarUi = toolbarView;
     tableRenderer = renderTable;
     modalOpener = openModal;
     modalCloser = closeModal;
     formRenderer = renderForm;
+    formDestroyer = destroyForm;
     tableRowAdder = addNewTableRow;
     newQuoteAdder = addNewQuote;
 
@@ -128,6 +135,8 @@ function createToolbarController() {
       newQuote: newQuoteRequest.payload,
     });
 
+    // Ensure to destroy the form (Although my buildForm already destroys any previous forms)
+    formDestroyer?.();
     modalCloser?.();
   }
 
