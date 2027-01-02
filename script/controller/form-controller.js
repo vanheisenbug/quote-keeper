@@ -48,10 +48,16 @@ function createFormController() {
     formUi.destroyForm();
   }
 
+  // Wrapper of the original view method so I can use this on other controllers
+  function checkInputChanges() {
+    return formUi.checkInputChanges();
+  }
+
   return {
     init,
     buildForm,
     destroyForm,
+    checkInputChanges,
   };
 }
 

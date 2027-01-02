@@ -120,48 +120,32 @@ function createTableController() {
 
     appModal.open({
       contentToRender: formToEditQuote,
-      closeCallback: "", // TODO - I think I have to pass a form controller method here
+      closeCallbacks: {
+        onBeforeClose: appForm.checkInputChanges,
+      },
     });
   }
 
-  // TODO
-  function submitEditedQuote({ initialData, newQuote }) {
+  // This method is invoked in the form view on form submit
+  function submitEditedQuote({ newQuote }) {
     checkIsInitialized();
 
-    const formQuoteKey = Object.keys(newQuote); // TODO - can throw a type error
-
-    const hasChanges = formQuoteKey.some((key) => {
-      return newQuote[key] !== initialData[key];
-    });
-
-    if (!hasChanges) {
-      console.log("No changes made! Will not submit form!");
-
-      return;
-    }
-
-    // Building object format required for quoteDetailsUpdater method
-    const newQuoteValue = {
-      id: initialData.id,
-      text: newQuote.text,
-      author: newQuote.author,
-      source: newQuote.source,
-    };
-
-    const isUpdated = quotes.updateQuoteDetails(newQuoteValue);
+    // Updates the DB record
+    const isUpdated = quotes.updateQuoteDetails(newQuote);
 
     if (!isUpdated) {
       throw new Error(
-        `Unable to update quote! Something went wrong while updating. Received ${newQuoteValue}`,
+        `Unable to update quote! Something went wrong while updating. Received ${newQuote}`,
       );
     }
 
     console.log("Successfully updated!");
 
-    updateTableRow(newQuoteValue);
+    // Updates the table UI
+    updateTableRow(newQuote);
 
-    appForm.destroyForm();
     appModal.close();
+    appForm.destroyForm();
   }
 
   function handleTrash(id) {

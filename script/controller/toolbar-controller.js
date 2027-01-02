@@ -90,7 +90,7 @@ function createToolbarController() {
 
     const formData = {
       action: "add",
-      initialData: {},
+      initialData: {}, // TODO - will find a way to refactor this
       submitCallback: submitNewQuote,
     };
 
@@ -119,9 +119,9 @@ function createToolbarController() {
       newQuote: newQuoteRequest.payload,
     });
 
+    appModal.close(); // moving it up here since it now has to check form before closing
     // Ensure to destroy the form (Although my buildForm already destroys any previous forms)
-    appForm.destroyForm?.();
-    appModal.close();
+    appForm.destroyForm?.(); // this only do the destruction if the modal close actually fires
   }
 
   function handleShowTrashedQuotes() {

@@ -1,7 +1,7 @@
 function createModalView(modalSelector) {
   const appModal = document.getElementById(modalSelector);
   const appModalContentContainer = appModal.querySelector("#app-modal-content");
-  let closeCallback = null;
+  let closeHandler = {};
 
   if (!appModal) {
     throw new Error(
@@ -17,16 +17,31 @@ function createModalView(modalSelector) {
 
   let isListening = false;
 
-  function open({ contentToRender, onClose }) {
+  function open({ contentToRender, closeCallbacks }) {
     bindHandlers();
     renderContent(contentToRender);
     appModal.showModal();
-    closeCallback = onClose; // Testing for now
+
+    closeHandler = closeCallbacks; // Testing for now
   }
 
   function close() {
-    if (closeCallback) {
-      closeCallback();
+    if (closeHandler) {
+      // This is currently pointing to checkInputChanges from the form-view through form-view controller
+      const hasChanges = closeHandler.onBeforeClose();
+
+      if (hasChanges) {
+        const confirmClose = confirm(
+          "Are you sure you want to close? Changes made will not be saved!",
+        );
+
+        if (!confirmClose) {
+          console.log("stay");
+          return;
+        }
+      }
+
+      console.log("Closing since there is no input changes");
     }
 
     unbindHandlers();

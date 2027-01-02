@@ -47,6 +47,9 @@ function createFormView() {
     const authorInput = formNode.querySelector("#author");
     const sourceInput = formNode.querySelector("#source");
 
+    // TODO - will improve
+    // Not intuitive because you might thinkg the return value are actual DOM inputs
+    // But this validateFormEntry method actually returns trimmed input values
     const validFormQuoteValues = validateFormEntry({
       text: quoteTextInput,
       author: authorInput,
@@ -55,21 +58,50 @@ function createFormView() {
 
     if (!validFormQuoteValues) return;
 
-    onSubmit?.({ initialData, newQuote: validFormQuoteValues }); // I am passing an object here so I do not have to use an if/else
-  }
+    // Structure that must be sent to the caller on submit
+    const newQuote = {
+      id: initialData.id,
+      text: validFormQuoteValues.text,
+      author: validFormQuoteValues.author,
+      source: validFormQuoteValues.source,
+    };
 
-  function checkInputChanges() {
-    const formQuoteKey = Object.keys(newQuote); // TODO - can throw a type error
-
-    const hasChanges = formQuoteKey.some((key) => {
-      return newQuote[key] !== initialData[key];
-    });
+    // TODO - this works both on add and edit quote
+    // Because add quote passes and empty {} as the initialData
+    // However, it feels weird to me as of now
+    const hasChanges = checkInputChanges();
+    console.log(hasChanges);
 
     if (!hasChanges) {
-      console.log("No changes made! Will not submit form!");
-
+      // TODO - need to make UX messaging better
+      console.log("No changes detected");
       return;
     }
+
+    onSubmit?.({ newQuote });
+  }
+
+  // TODO - not good code - I think
+  // I created it here so I can expose it outside
+  function checkInputChanges() {
+    const { initialData, formNode } = activeForm;
+
+    const quoteTextInput = formNode.querySelector("#text");
+    const authorInput = formNode.querySelector("#author");
+    const sourceInput = formNode.querySelector("#source");
+
+    const oldInputs = initialData;
+
+    const newInputs = {
+      text: quoteTextInput.value.trim(),
+      author: authorInput.value.trim(),
+      source: sourceInput.value.trim(),
+    };
+
+    // boolean
+    return Object.keys(newInputs).some(
+      (key) => newInputs[key] !== oldInputs[key],
+    );
   }
 
   function buildFormUi({ action, initialData } = {}) {
@@ -208,6 +240,7 @@ function createFormView() {
   return {
     buildForm,
     destroyForm, // Looks like I have to expose this
+    checkInputChanges,
   };
 }
 
