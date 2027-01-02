@@ -21,11 +21,11 @@ function createModalController() {
   }
 
   // Modal View method wrapper to expose it through this controller
-  function open(contentToRender) {
+  function open({ contentToRender, closeCallback }) {
     checkIsInitialized();
 
     // The actual modal view method
-    modalUi.open(contentToRender);
+    modalUi.open({ contentToRender, onClose: closeCallback });
   }
 
   // Modal View method wrapper to expose it through this controller

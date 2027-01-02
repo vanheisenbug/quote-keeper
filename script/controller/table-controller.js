@@ -118,9 +118,13 @@ function createTableController() {
 
     const formToEditQuote = appForm?.buildForm(formData);
 
-    appModal.open(formToEditQuote);
+    appModal.open({
+      contentToRender: formToEditQuote,
+      closeCallback: "", // TODO - I think I have to pass a form controller method here
+    });
   }
 
+  // TODO
   function submitEditedQuote({ initialData, newQuote }) {
     checkIsInitialized();
 
@@ -173,7 +177,8 @@ function createTableController() {
 
     const confirmPopup = appConfirmPopup.renderConfirm({ message });
 
-    appModal.open(confirmPopup);
+    // TODO - not yet added closeCallback to prevent immediate modal close
+    appModal.open({ contentToRender: confirmPopup });
   }
 
   function handleRestore(id) {

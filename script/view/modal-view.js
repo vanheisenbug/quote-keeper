@@ -1,6 +1,7 @@
 function createModalView(modalSelector) {
   const appModal = document.getElementById(modalSelector);
   const appModalContentContainer = appModal.querySelector("#app-modal-content");
+  let closeCallback = null;
 
   if (!appModal) {
     throw new Error(
@@ -16,13 +17,18 @@ function createModalView(modalSelector) {
 
   let isListening = false;
 
-  function open(contentToRender) {
+  function open({ contentToRender, onClose }) {
     bindHandlers();
     renderContent(contentToRender);
     appModal.showModal();
+    closeCallback = onClose; // Testing for now
   }
 
   function close() {
+    if (closeCallback) {
+      closeCallback();
+    }
+
     unbindHandlers();
     clearContent();
     appModal.close();
@@ -88,6 +94,8 @@ function createModalView(modalSelector) {
       isListening = false;
     }
   }
+
+  function checkBeforeClose() {}
 
   return {
     open,

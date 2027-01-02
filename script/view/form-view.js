@@ -58,6 +58,20 @@ function createFormView() {
     onSubmit?.({ initialData, newQuote: validFormQuoteValues }); // I am passing an object here so I do not have to use an if/else
   }
 
+  function checkInputChanges() {
+    const formQuoteKey = Object.keys(newQuote); // TODO - can throw a type error
+
+    const hasChanges = formQuoteKey.some((key) => {
+      return newQuote[key] !== initialData[key];
+    });
+
+    if (!hasChanges) {
+      console.log("No changes made! Will not submit form!");
+
+      return;
+    }
+  }
+
   function buildFormUi({ action, initialData } = {}) {
     const form = document.createElement("form");
     form.id = "app-form";

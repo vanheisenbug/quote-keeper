@@ -96,7 +96,8 @@ function createToolbarController() {
 
     const formToAddNewQuote = appForm.buildForm?.(formData);
 
-    appModal.open(formToAddNewQuote);
+    // TODO - not yet passing callback that checks if modal can close or not
+    appModal.open({ contentToRender: formToAddNewQuote });
   }
 
   // Only destructuring the newQuote since it's the only needed value when adding
